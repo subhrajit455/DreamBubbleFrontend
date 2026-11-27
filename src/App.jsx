@@ -83,8 +83,10 @@ export default function App() {
             }
           >
             <Route index element={<OutletDashboard />} />
-            <Route path="orders" element={<OutletOrders />} />
+            <Route path="categories" element={<CategoryManagement />} />
+            <Route path="products" element={<ProductManagement />} />
             <Route path="inventory" element={<OutletInventory />} />
+            <Route path="orders" element={<OutletOrders />} />
             <Route path="menu" element={<OutletMenu />} />
             <Route path="settings" element={<OutletSettings />} />
           </Route>

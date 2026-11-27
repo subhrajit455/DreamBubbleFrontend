@@ -281,7 +281,7 @@ export default function WhatsAppChatbox({ onOrderSuccess }) {
     <>
       {/* Floating Trigger Button with official WhatsApp look */}
       {!isOpen && (
-        <div className="fixed bottom-5 right-5 z-40 flex items-center gap-3">
+        <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3">
           {/* Friendly tooltip bubble on hover/idle */}
           <div
             onClick={handleOpenChat}
@@ -322,7 +322,7 @@ export default function WhatsAppChatbox({ onOrderSuccess }) {
 
       {/* WhatsApp Interactive Chat Modal */}
       {isOpen && (
-        <div className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-50 w-[95vw] sm:w-[420px] h-[640px] max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-[#075E54]/30 bg-[#EFEAE2] animate-in fade-in slide-in-from-bottom-6 duration-200">
+        <div className="fixed bottom-20 right-3 sm:bottom-6 sm:right-6 z-50 w-[95vw] sm:w-[420px] h-[calc(100vh-100px)] sm:h-[640px] max-h-[88vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-[#075E54]/30 bg-[#EFEAE2] animate-in fade-in slide-in-from-bottom-6 duration-200">
           
           {/* 1. WhatsApp Styled Header */}
           <div className="bg-[#075E54] text-white p-3.5 flex items-center justify-between border-b border-[#128C7E]/40 shadow-sm">

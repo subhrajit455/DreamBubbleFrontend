@@ -13,13 +13,15 @@ import {
   ChevronRight,
   ChevronLeft,
   ShieldCheck,
+  Tags,
 } from 'lucide-react';
 
 export const OUTLET_NAV_ITEMS = [
   { label: 'Dashboard', path: '/outlet', icon: LayoutDashboard, exact: true },
-  { label: 'Live Orders', path: '/outlet/orders', icon: ClipboardList },
-  { label: 'Kitchen Inventory', path: '/outlet/inventory', icon: Boxes },
-  { label: 'Branch Menu', path: '/outlet/menu', icon: Coffee },
+  { label: 'Categories', path: '/outlet/categories', icon: Tags },
+  { label: 'Products Management', path: '/outlet/products', icon: Coffee },
+  { label: 'Inventory Management', path: '/outlet/inventory', icon: Boxes },
+  { label: 'Order Management', path: '/outlet/orders', icon: ClipboardList },
   { label: 'Outlet Settings', path: '/outlet/settings', icon: Store },
 ];
 

@@ -6,6 +6,11 @@ import {
   RefreshCw,
   Search,
   Layers,
+  Upload,
+  Download,
+  FileSpreadsheet,
+  CheckCircle2,
+  X,
 } from 'lucide-react';
 import api from '../../api/apiClient';
 import { useToast } from '../../context/ToastContext';
@@ -23,6 +28,12 @@ export default function OutletInventory() {
   const [modifiedItems, setModifiedItems] = useState({});
   const [savingBatch, setSavingBatch] = useState(false);
   const [syncing, setSyncing] = useState(false);
+
+  // CSV Bulk Upload state
+  const [showCsvModal, setShowCsvModal] = useState(false);
+  const [csvPreview, setCsvPreview] = useState([]);
+  const [csvError, setCsvError] = useState('');
+  const [isApplyingCsv, setIsApplyingCsv] = useState(false);
 
   const fetchInventory = useCallback(async () => {
     if (!outletId) return;
@@ -130,6 +141,114 @@ export default function OutletInventory() {
     }
   };
 
+  // Download Sample CSV template
+  const handleDownloadSampleCsv = () => {
+    const header = 'Product Name,Stock Quantity,Low Stock Threshold\n';
+    const sampleRows = (inventory.length > 0 ? inventory : [])
+      .slice(0, 10)
+      .map((item) => `"${item.product?.name || 'Menu Item'}",50,10`)
+      .join('\n');
+    const content = header + sampleRows;
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `dream_bubbles_${activeOutlet?.code || 'branch'}_stock_template.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Parse CSV File for Bulk Update
+  const handleCsvFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCsvError('');
+    setCsvPreview([]);
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const text = event.target.result;
+        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length < 2) {
+          setCsvError('CSV file is empty or missing data rows.');
+          return;
+        }
+
+        const headers = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, '').toLowerCase());
+        const nameIdx = headers.findIndex((h) => h.includes('name') || h.includes('product') || h.includes('item'));
+        const qtyIdx = headers.findIndex((h) => h.includes('stock') || h.includes('qty') || h.includes('quantity'));
+        const threshIdx = headers.findIndex((h) => h.includes('threshold') || h.includes('low') || h.includes('alert'));
+
+        if (nameIdx === -1 || qtyIdx === -1) {
+          setCsvError('CSV must include "Product Name" and "Stock Quantity" column headers.');
+          return;
+        }
+
+        const matches = [];
+        for (let i = 1; i < lines.length; i++) {
+          const rawCols = lines[i].split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+          const pName = rawCols[nameIdx] || '';
+          const newQty = parseInt(rawCols[qtyIdx], 10);
+          const newThresh = threshIdx !== -1 ? parseInt(rawCols[threshIdx], 10) : undefined;
+
+          if (!pName || isNaN(newQty) || newQty < 0) continue;
+
+          const match = inventory.find(
+            (inv) =>
+              inv.product?.name?.toLowerCase() === pName.toLowerCase() ||
+              inv.product?.name?.toLowerCase().includes(pName.toLowerCase())
+          );
+
+          if (match) {
+            matches.push({
+              inventoryItem: match,
+              productName: match.product?.name,
+              currentStock: match.stockQuantity,
+              newStock: newQty,
+              currentThreshold: match.lowStockThreshold,
+              newThreshold: !isNaN(newThresh) && newThresh >= 0 ? newThresh : match.lowStockThreshold,
+            });
+          }
+        }
+
+        if (matches.length === 0) {
+          setCsvError('No matching products found in this CSV. Ensure product names match items in your catalog.');
+        } else {
+          setCsvPreview(matches);
+        }
+      } catch (err) {
+        setCsvError('Failed to parse CSV file: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // Apply CSV updates via batch API
+  const handleApplyCsvUpdates = async () => {
+    if (csvPreview.length === 0) return;
+    try {
+      setIsApplyingCsv(true);
+      const updates = csvPreview.map((m) => ({
+        id: m.inventoryItem._id,
+        stockQuantity: m.newStock,
+        lowStockThreshold: m.newThreshold,
+        isOutOfStock: m.newStock === 0,
+      }));
+
+      await api.batchUpdateOutletInventory(updates, outletParams);
+      toast.success(`Successfully updated stock for ${updates.length} items from CSV!`);
+      setShowCsvModal(false);
+      setCsvPreview([]);
+      await Promise.all([fetchInventory(), refreshOutletContext()]);
+    } catch (err) {
+      toast.error(err.message || 'Failed to apply CSV inventory updates.');
+    } finally {
+      setIsApplyingCsv(false);
+    }
+  };
+
   const modifiedCount = Object.keys(modifiedItems).length;
   const lowCount = inventory.filter(
     (r) => !r.isOutOfStock && r.stockQuantity > 0 && r.stockQuantity <= r.lowStockThreshold
@@ -151,6 +270,15 @@ export default function OutletInventory() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowCsvModal(true)}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#F3EADB] hover:bg-[#E2D3B8] border border-[#E2D3B8] text-xs font-bold text-[#14295A] transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5 text-[#C9A24A]" />
+            <span>Upload Stock CSV</span>
+          </button>
+
           <button
             type="button"
             onClick={handleSyncCatalog}
@@ -490,6 +618,126 @@ export default function OutletInventory() {
           </div>
         )}
       </div>
+      {/* CSV Bulk Upload Modal */}
+      {showCsvModal && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#14295A]/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[#FBF7EF] text-[#14295A] w-full max-w-xl rounded-2xl border border-[#E2D3B8] shadow-2xl p-6 space-y-4 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2D3B8]">
+              <div className="flex items-center gap-2">
+                <FileSpreadsheet className="w-5 h-5 text-[#9C7A2E]" />
+                <h3 className="font-bold text-base text-[#14295A] font-heading">
+                  Bulk Upload Inventory Stock (CSV)
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCsvModal(false);
+                  setCsvPreview([]);
+                  setCsvError('');
+                }}
+                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-[#F3EADB]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#3A5BA0]">
+              Upload a CSV file containing <strong>Product Name</strong> and <strong>Stock Quantity</strong>.
+              Matching items in <strong className="text-[#14295A]">{activeOutlet?.name}</strong> will be updated in batch.
+            </p>
+
+            <div className="flex items-center justify-between bg-[#F3EADB] p-3 rounded-xl border border-[#E2D3B8] text-xs">
+              <span className="font-semibold text-[#14295A]">Need a format template?</span>
+              <button
+                type="button"
+                onClick={handleDownloadSampleCsv}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2D3B8] font-bold text-[#14295A] hover:bg-[#E2D3B8] shadow-2xs"
+              >
+                <Download className="w-3.5 h-3.5 text-[#9C7A2E]" />
+                <span>Download Sample Template</span>
+              </button>
+            </div>
+
+            {/* File Input */}
+            <div className="border-2 border-dashed border-[#C9A24A]/60 bg-white rounded-xl p-5 text-center space-y-2 hover:border-[#C9A24A] transition-colors">
+              <Upload className="w-8 h-8 mx-auto text-[#9C7A2E]" />
+              <div className="text-xs font-semibold text-[#14295A]">
+                Click below to select a .csv file from your computer
+              </div>
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                onChange={handleCsvFileChange}
+                className="text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-[#14295A] file:text-white hover:file:bg-[#1F3D7A] cursor-pointer"
+              />
+            </div>
+
+            {csvError && (
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{csvError}</span>
+              </div>
+            )}
+
+            {/* Matched Preview */}
+            {csvPreview.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-[#14295A]">
+                  <span className="flex items-center gap-1 text-[#3F7D5C]">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>{csvPreview.length} Menu Items Matched:</span>
+                  </span>
+                  <span className="text-[11px] text-gray-500">Previewing changes</span>
+                </div>
+
+                <div className="max-h-44 overflow-y-auto border border-[#E2D3B8] rounded-lg divide-y divide-[#E2D3B8]/60 bg-white text-xs">
+                  {csvPreview.map((m, idx) => (
+                    <div key={idx} className="p-2 flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#14295A] truncate">{m.productName}</span>
+                      <div className="flex items-center gap-3 shrink-0 text-[11px]">
+                        <span className="text-gray-400 line-through">Stock: {m.currentStock}</span>
+                        <span className="font-bold text-[#3F7D5C]">New: {m.newStock}</span>
+                        <span className="text-gray-500 font-medium">Alert: {m.newThreshold}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Actions */}
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E2D3B8]">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCsvModal(false);
+                  setCsvPreview([]);
+                  setCsvError('');
+                }}
+                className="px-4 py-2 rounded-lg border border-[#E2D3B8] text-xs font-bold text-gray-700 hover:bg-[#F3EADB]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleApplyCsvUpdates}
+                disabled={csvPreview.length === 0 || isApplyingCsv}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#3F7D5C] hover:bg-[#326449] disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-colors"
+              >
+                {isApplyingCsv ? (
+                  <span>Updating Stock...</span>
+                ) : (
+                  <>
+                    <Save className="w-3.5 h-3.5" />
+                    <span>Apply {csvPreview.length} Stock Updates</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

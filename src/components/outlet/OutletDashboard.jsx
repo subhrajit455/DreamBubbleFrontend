@@ -241,18 +241,31 @@ export default function OutletDashboard() {
         </div>
       </div>
 
-      {/* Quick Navigation Tiles */}
+      {/* Quick Navigation Tiles (Matching Operations Portal) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Link
-          to={buildLink('/outlet/orders')}
+          to={buildLink('/outlet/categories')}
           className="p-4 rounded-card bg-[#FBF7EF] border border-[#E2D3B8] hover:border-[#C9A24A] transition-all shadow-card group"
         >
           <div className="flex items-center justify-between text-[#14295A] font-bold text-xs sm:text-sm font-heading">
-            <span>1. Live Order Dispatch</span>
+            <span>1. Food Categories</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#9C7A2E] group-hover:translate-x-0.5 transition-transform" />
           </div>
           <p className="text-[11px] text-[#3A5BA0] mt-1">
-            Confirm orders, log phone/walk-ins &amp; track prep
+            Add, edit, reorder &amp; configure food categories
+          </p>
+        </Link>
+
+        <Link
+          to={buildLink('/outlet/products')}
+          className="p-4 rounded-card bg-[#FBF7EF] border border-[#E2D3B8] hover:border-[#C9A24A] transition-all shadow-card group"
+        >
+          <div className="flex items-center justify-between text-[#14295A] font-bold text-xs sm:text-sm font-heading">
+            <span>2. Products Catalog</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#9C7A2E] group-hover:translate-x-0.5 transition-transform" />
+          </div>
+          <p className="text-[11px] text-[#3A5BA0] mt-1">
+            Add/edit items, pricing, tags &amp; upload food photos
           </p>
         </Link>
 
@@ -261,37 +274,24 @@ export default function OutletDashboard() {
           className="p-4 rounded-card bg-[#FBF7EF] border border-[#E2D3B8] hover:border-[#C9A24A] transition-all shadow-card group"
         >
           <div className="flex items-center justify-between text-[#14295A] font-bold text-xs sm:text-sm font-heading">
-            <span>2. Kitchen Inventory</span>
+            <span>3. Inventory Control</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#9C7A2E] group-hover:translate-x-0.5 transition-transform" />
           </div>
           <p className="text-[11px] text-[#3A5BA0] mt-1">
-            Adjust cup counts, thresholds &amp; stockouts
+            Stock quantity tracking, CSV bulk upload &amp; alerts
           </p>
         </Link>
 
         <Link
-          to={buildLink('/outlet/menu')}
+          to={buildLink('/outlet/orders')}
           className="p-4 rounded-card bg-[#FBF7EF] border border-[#E2D3B8] hover:border-[#C9A24A] transition-all shadow-card group"
         >
           <div className="flex items-center justify-between text-[#14295A] font-bold text-xs sm:text-sm font-heading">
-            <span>3. Branch Menu</span>
+            <span>4. Orders Dispatch</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#9C7A2E] group-hover:translate-x-0.5 transition-transform" />
           </div>
           <p className="text-[11px] text-[#3A5BA0] mt-1">
-            Pause or enable drinks &amp; snacks for this outlet
-          </p>
-        </Link>
-
-        <Link
-          to={buildLink('/outlet/settings')}
-          className="p-4 rounded-card bg-[#FBF7EF] border border-[#E2D3B8] hover:border-[#C9A24A] transition-all shadow-card group"
-        >
-          <div className="flex items-center justify-between text-[#14295A] font-bold text-xs sm:text-sm font-heading">
-            <span>4. Hours &amp; Contacts</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#9C7A2E] group-hover:translate-x-0.5 transition-transform" />
-          </div>
-          <p className="text-[11px] text-[#3A5BA0] mt-1">
-            Update opening hours, hotline &amp; WhatsApp
+            Real-time incoming orders, sound alerts &amp; kitchen prep
           </p>
         </Link>
       </div>
