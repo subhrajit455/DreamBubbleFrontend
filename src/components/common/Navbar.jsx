@@ -14,11 +14,14 @@ import {
   LogOut,
   ShieldCheck,
   Store,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useOutlet } from '../../context/OutletContext';
 import { useAuth } from '../../context/AuthContext';
 import { hasOutletLocation, getGoogleMapsSearchUrl } from '../../utils/outletLinks';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function Navbar() {
   const { cartCount, setIsCartOpen } = useCart();
@@ -27,16 +30,23 @@ export default function Navbar() {
   const location = useLocation();
 
   const [showMobileOutletModal, setShowMobileOutletModal] = useState(false);
-  const isAdmin = location.pathname.startsWith('/admin');
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <>
       {/* Top Header - Solid Navy 900 Surface with Cream Text */}
-      <header className="sticky top-0 z-40 bg-[#14295A] text-[#F6F4EE] border-b border-[#1F3D7A] shadow-md transition-all">
+                  <header className="sticky top-0 z-40 bg-glass text-ink border-b border-[#1F3D7A] shadow-md transition-all dark:bg-glass-dark dark:text-ink">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-18">
 
-            {/* Brand Logo */}
+            {/* Theme toggle button */}
+            <button
+              type="button"
+              onClick={() => toggleTheme()}
+              className="p-2 rounded-full bg-[#1F3D7A] hover:bg-[#3A5BA0] text-[#F6F4EE]"
+            >
+              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
             <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#1F3D7A] text-[#F6F4EE] flex items-center justify-center border border-[#3A5BA0] shadow-xs">
                 <CupSoda className="w-5 h-5 text-[#F6F4EE]" />

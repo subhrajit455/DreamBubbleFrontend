@@ -30,7 +30,6 @@ export default {
         accent: 'var(--gold-500)',
         success: 'var(--success)',
         danger: 'var(--danger)',
-        // Compatibility scale mapped to new tokens
         bubble: {
           50: 'var(--navy-100)',
           100: 'var(--navy-100)',
@@ -43,6 +42,11 @@ export default {
           800: 'var(--navy-900)',
           900: 'var(--navy-900)',
           950: '#0A1530',
+        },
+        glass: {
+          DEFAULT: 'rgba(255,255,255,0.12)',
+          light: 'rgba(255,255,255,0.08)',
+          dark: 'rgba(0,0,0,0.4)',
         },
       },
       fontFamily: {
@@ -57,8 +61,8 @@ export default {
       },
       borderRadius: {
         'card': '12px',
-      }
+      },
     },
   },
   plugins: [],
-}
+};

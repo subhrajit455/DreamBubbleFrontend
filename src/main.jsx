@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import { ThemeProvider } from './context/ThemeContext';
 import './index.css';
 import { AuthProvider } from './context/AuthContext';
 import { OutletProvider } from './context/OutletContext';
@@ -15,7 +16,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <AuthProvider>
           <OutletProvider>
             <CartProvider>
+            <ThemeProvider>
               <App />
+            </ThemeProvider>
             </CartProvider>
           </OutletProvider>
         </AuthProvider>

@@ -32,9 +32,9 @@ export default function ProductCard({ product }) {
     <>
       <div
         onClick={handleOpenCustomizer}
-        className={`group bg-[#FBF7EF] text-[#14295A] rounded-card border border-[#E2D3B8] overflow-hidden shadow-card hover:border-[#C9A24A] transition-colors flex flex-col justify-between cursor-pointer ${
+        className={`group bg-glass text-ink rounded-card border border-[#E2D3B8] overflow-hidden shadow-card hover:border-[#C9A24A] transition-colors flex flex-col justify-between cursor-pointer ${
           isOutOfStock ? 'opacity-65' : ''
-        }`}
+        } dark:bg-glass-dark`}
       >
         <div>
           {/* Product Image */}
