@@ -6,13 +6,15 @@ import {
   MessageCircle,
   Utensils,
   Store,
-  ArrowRight,
   ShoppingBag,
   MapPin,
+  Plus,
+  Minus,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useOutlet } from '../../context/OutletContext';
 import api from '../../api/apiClient';
+import SafeImage from '../common/SafeImage';
 import { hasOutletLocation, getGoogleMapsSearchUrl } from '../../utils/outletLinks';
 
 export default function CartDrawer({ onOrderSuccess }) {
@@ -39,7 +41,6 @@ export default function CartDrawer({ onOrderSuccess }) {
 
   if (!isCartOpen) return null;
 
-  const deliveryFee = 0;
   const finalTotal = cartSubtotal;
 
   const handleWhatsAppOrder = async () => {
@@ -59,7 +60,9 @@ export default function CartDrawer({ onOrderSuccess }) {
       const combinedNotes = [
         orderType === 'Dine-In' && tableNumber.trim() ? `Table/Seat: ${tableNumber.trim()}` : null,
         specialInstructions.trim() ? specialInstructions.trim() : null,
-      ].filter(Boolean).join(' | ');
+      ]
+        .filter(Boolean)
+        .join(' | ');
 
       const orderPayload = {
         outletId: selectedOutlet._id,
@@ -103,44 +106,53 @@ export default function CartDrawer({ onOrderSuccess }) {
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
-      {/* Backdrop */}
+      {/* Frosted Dark Backdrop */}
       <div
         onClick={() => setIsCartOpen(false)}
-        className="absolute inset-0 bg-[#14295A]/70 backdrop-blur-xs transition-opacity"
+        className="absolute inset-0 bg-black/75 backdrop-blur-md transition-opacity"
       />
 
-      {/* Drawer Container */}
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-[#FBF7EF] text-[#14295A] shadow-2xl flex flex-col border-l border-[#E2D3B8]">
-          
-          {/* Header - Solid Navy 900 */}
-          <div className="p-4 sm:p-5 bg-[#14295A] text-[#FBF7EF] border-b border-[#1F3D7A] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-[#E8CF8F]" />
-              <h2 className="text-base font-bold text-[#FBF7EF] font-heading">Your Cart</h2>
-              <span className="text-xs bg-[#C9A24A] text-[#14295A] px-2 py-0.5 rounded-md font-bold">
-                {cartItems.length} items
-              </span>
+      {/* Slide-Over Glass Drawer */}
+      <div className="fixed inset-y-0 right-0 max-w-full flex pl-8">
+        <div className="w-screen max-w-md bg-[#171412]/95 backdrop-blur-2xl text-txt-primary shadow-2xl flex flex-col border-l border-white/12 animate-drawer-in">
+
+          {/* Header */}
+          <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-full bg-accent/15 border border-accent/35 flex items-center justify-center text-accent">
+                <ShoppingBag className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-base font-extrabold text-white font-heading leading-tight">
+                  Your Order
+                </h2>
+                <span className="text-[11px] text-accent-amber font-semibold">
+                  {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'} selected
+                </span>
+              </div>
             </div>
             <button
               onClick={() => setIsCartOpen(false)}
-              className="p-1 rounded-lg text-[#DCE4F3] hover:text-[#FBF7EF] hover:bg-[#1F3D7A] transition-colors"
+              aria-label="Close cart"
+              className="w-9 h-9 rounded-full glass-icon-btn flex items-center justify-center text-txt-secondary hover:text-white"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Cart Content */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-            
-            {/* Selected Outlet banner */}
+          {/* Scrollable Cart Body */}
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 no-scrollbar">
+
+            {/* Selected Outlet Banner */}
             {selectedOutlet && (
-              <div className="p-3 rounded-lg bg-[#F3EADB] border border-[#E2D3B8] text-xs flex items-center justify-between">
-                <div>
-                  <span className="text-[#9C7A2E] block text-[10px] uppercase font-bold tracking-wider">
+              <div className="p-3.5 rounded-2xl glass-card text-xs flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-accent-amber block text-[10px] uppercase font-bold tracking-wider">
                     Kitchen Outlet
                   </span>
-                  <span className="font-bold text-[#14295A] font-heading">{selectedOutlet.name}</span>
+                  <span className="font-bold text-white font-heading truncate block">
+                    {selectedOutlet.name}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0">
                   {hasOutletLocation(selectedOutlet) && (
@@ -148,18 +160,18 @@ export default function CartDrawer({ onOrderSuccess }) {
                       href={getGoogleMapsSearchUrl(selectedOutlet)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1F3D7A] hover:text-[#C9A24A] flex items-center gap-1 font-semibold"
+                      className="text-txt-secondary hover:text-white flex items-center gap-1 font-semibold"
                     >
-                      <MapPin className="w-3.5 h-3.5" />
-                      <span>Get directions</span>
+                      <MapPin className="w-3.5 h-3.5 text-accent" />
+                      <span>Map</span>
                     </a>
                   )}
                   {selectedOutlet.phone && (
                     <a
                       href={`tel:${selectedOutlet.phone}`}
-                      className="text-[#14295A] hover:underline flex items-center gap-1 font-semibold"
+                      className="text-txt-secondary hover:text-white flex items-center gap-1 font-semibold"
                     >
-                      <Phone className="w-3.5 h-3.5" />
+                      <Phone className="w-3.5 h-3.5 text-accent" />
                       <span>Call</span>
                     </a>
                   )}
@@ -169,11 +181,13 @@ export default function CartDrawer({ onOrderSuccess }) {
 
             {/* Cart Items List */}
             {cartItems.length === 0 ? (
-              <div className="text-center py-16 space-y-2 text-[#3A5BA0]">
-                <ShoppingBag className="w-10 h-10 mx-auto text-[#8FA6D1]" />
-                <p className="font-bold text-sm text-[#14295A] font-heading">Your cart is empty</p>
-                <p className="text-xs text-[#3A5BA0]">
-                  Select a beverage or bite from the menu to start.
+              <div className="text-center py-16 space-y-2.5">
+                <div className="w-14 h-14 mx-auto rounded-full glass-icon-btn flex items-center justify-center text-accent-amber">
+                  <ShoppingBag className="w-6 h-6" />
+                </div>
+                <p className="font-bold text-sm text-white font-heading">Your cart is empty</p>
+                <p className="text-xs text-txt-muted max-w-xs mx-auto">
+                  Tap any drink or snack on the menu to customize and add it here.
                 </p>
               </div>
             ) : (
@@ -181,43 +195,54 @@ export default function CartDrawer({ onOrderSuccess }) {
                 {cartItems.map((item) => (
                   <div
                     key={item.cartItemId}
-                    className="p-3 rounded-lg border border-[#E2D3B8] flex items-start justify-between gap-3 bg-white shadow-xs"
+                    className="p-3 rounded-2xl glass-card flex items-center justify-between gap-3"
                   >
+                    {item.image && (
+                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#241E1A] border border-white/10 shrink-0">
+                        <SafeImage
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                          iconClassName="w-5 h-5 text-accent-amber/70"
+                        />
+                      </div>
+                    )}
+
                     <div className="space-y-0.5 min-w-0 flex-1">
-                      <div className="font-bold text-xs sm:text-sm text-[#14295A] truncate font-heading">
+                      <div className="font-bold text-xs sm:text-sm text-white truncate font-heading">
                         {item.name}
                       </div>
-                      <div className="text-[11px] text-[#3A5BA0] font-medium">
+                      <div className="text-[11px] text-txt-muted font-medium line-clamp-1">
                         {item.sweetness} • {item.ice}
                       </div>
-                      <div className="text-xs font-bold text-[#14295A] pt-0.5">
-                        ₹{item.price * item.quantity}
+                      <div className="text-xs font-extrabold text-accent-amber pt-0.5">
+                        ₹ {item.price * item.quantity}
                       </div>
                     </div>
 
-                    {/* Quantity controls */}
-                    <div className="flex items-center gap-2 shrink-0">
+                    {/* Circular Quantity Controls */}
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.cartItemId, item.quantity - 1)}
-                        className="w-6 h-6 rounded border border-[#E2D3B8] text-[#14295A] font-bold flex items-center justify-center hover:bg-[#F3EADB] text-xs transition-colors"
+                        className="w-7 h-7 rounded-full glass-icon-btn text-white flex items-center justify-center"
                       >
-                        -
+                        <Minus className="w-3 h-3" />
                       </button>
-                      <span className="text-xs font-bold text-[#14295A] w-4 text-center">
+                      <span className="text-xs font-extrabold text-white w-4 text-center">
                         {item.quantity}
                       </span>
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.cartItemId, item.quantity + 1)}
-                        className="w-6 h-6 rounded border border-[#E2D3B8] text-[#14295A] font-bold flex items-center justify-center hover:bg-[#F3EADB] text-xs transition-colors"
+                        className="w-7 h-7 rounded-full glass-icon-btn text-white flex items-center justify-center"
                       >
-                        +
+                        <Plus className="w-3 h-3" />
                       </button>
                       <button
                         type="button"
                         onClick={() => removeFromCart(item.cartItemId)}
-                        className="p-1 text-[#8FA6D1] hover:text-[#B5443A] transition-colors ml-1"
+                        className="p-1.5 text-txt-muted hover:text-danger transition-colors ml-0.5"
                         title="Remove item"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -229,63 +254,57 @@ export default function CartDrawer({ onOrderSuccess }) {
                 <button
                   type="button"
                   onClick={clearCart}
-                  className="text-[11px] text-[#3A5BA0] hover:text-[#14295A] font-semibold underline"
+                  className="text-[11px] text-txt-muted hover:text-white font-semibold underline"
                 >
-                  Clear cart
+                  Clear all items
                 </button>
               </div>
             )}
 
-            {/* Order Details Form */}
+            {/* Order Fulfillment & Customer Details */}
             {cartItems.length > 0 && (
-              <div className="space-y-4 pt-3 border-t border-[#E2D3B8]">
-                
-                {/* Order Type Toggle: Strictly Takeaway and Dine-In */}
-                <div className="space-y-1.5">
+              <div className="space-y-4 pt-3 border-t border-white/10">
+
+                {/* Order Type Pill Toggle */}
+                <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#14295A]">
-                      Order Fulfillment Mode
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-txt-secondary">
+                      Service Mode
                     </label>
-                    <span className="text-[10px] text-[#9C7A2E] font-semibold bg-[#F3EADB] px-2 py-0.5 rounded border border-[#E2D3B8]">
+                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full badge-spicy">
                       No Delivery
                     </span>
                   </div>
+
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setOrderType('Takeaway')}
-                      className={`p-2.5 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                        orderType === 'Takeaway'
-                          ? 'border-[#C9A24A] bg-[#C9A24A] text-[#14295A]'
-                          : 'border-[#E2D3B8] bg-white text-[#14295A] hover:bg-[#F3EADB]'
+                      className={`py-2.5 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                        orderType === 'Takeaway' ? 'pill-opt-active' : 'pill-opt'
                       }`}
                     >
-                      <Store className="w-4 h-4" />
+                      <Store className="w-3.5 h-3.5" />
                       <span>Self Takeaway</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setOrderType('Dine-In')}
-                      className={`p-2.5 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                        orderType === 'Dine-In'
-                          ? 'border-[#C9A24A] bg-[#C9A24A] text-[#14295A]'
-                          : 'border-[#E2D3B8] bg-white text-[#14295A] hover:bg-[#F3EADB]'
+                      className={`py-2.5 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                        orderType === 'Dine-In' ? 'pill-opt-active' : 'pill-opt'
                       }`}
                     >
-                      <Utensils className="w-4 h-4" />
-                      <span>Dine-In (At Store)</span>
+                      <Utensils className="w-3.5 h-3.5" />
+                      <span>Dine-In</span>
                     </button>
                   </div>
-                  <p className="text-[10px] text-[#3A5BA0] italic">
-                    ℹ️ Dream Bubbles operates strictly for Takeaway and Dine-In orders.
-                  </p>
                 </div>
 
-                {/* Customer Information Inputs */}
-                <div className="space-y-2">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#14295A]">
-                    Customer Information
+                {/* Customer Inputs */}
+                <div className="space-y-2.5">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-txt-secondary">
+                    Your Details
                   </label>
 
                   <input
@@ -293,7 +312,7 @@ export default function CartDrawer({ onOrderSuccess }) {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Full Name *"
-                    className="w-full px-3 py-2 rounded-lg bg-[#F3EADB] border border-[#E2D3B8] text-xs text-[#14295A] placeholder-[#8FA6D1] focus:outline-none focus:ring-1 focus:ring-[#C9A24A] focus:border-[#C9A24A]"
+                    className="w-full px-4 py-2.5 rounded-full glass-pill text-xs text-white placeholder-txt-muted focus:outline-none focus:border-accent"
                     required
                   />
 
@@ -302,7 +321,7 @@ export default function CartDrawer({ onOrderSuccess }) {
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="WhatsApp Phone Number *"
-                    className="w-full px-3 py-2 rounded-lg bg-[#F3EADB] border border-[#E2D3B8] text-xs text-[#14295A] placeholder-[#8FA6D1] focus:outline-none focus:ring-1 focus:ring-[#C9A24A] focus:border-[#C9A24A]"
+                    className="w-full px-4 py-2.5 rounded-full glass-pill text-xs text-white placeholder-txt-muted focus:outline-none focus:border-accent"
                     required
                   />
 
@@ -311,8 +330,8 @@ export default function CartDrawer({ onOrderSuccess }) {
                       type="text"
                       value={tableNumber}
                       onChange={(e) => setTableNumber(e.target.value)}
-                      placeholder="Table / Counter Number (Optional if ordering in-store)"
-                      className="w-full px-3 py-2 rounded-lg bg-[#F3EADB] border border-[#E2D3B8] text-xs text-[#14295A] placeholder-[#8FA6D1] focus:outline-none focus:ring-1 focus:ring-[#C9A24A] focus:border-[#C9A24A]"
+                      placeholder="Table / Counter Number (Optional)"
+                      className="w-full px-4 py-2.5 rounded-full glass-pill text-xs text-white placeholder-txt-muted focus:outline-none focus:border-accent"
                     />
                   )}
 
@@ -320,32 +339,32 @@ export default function CartDrawer({ onOrderSuccess }) {
                     type="text"
                     value={specialInstructions}
                     onChange={(e) => setSpecialInstructions(e.target.value)}
-                    placeholder="Special kitchen notes (e.g. extra straw, less boba)"
-                    className="w-full px-3 py-2 rounded-lg bg-[#F3EADB] border border-[#E2D3B8] text-xs text-[#14295A] placeholder-[#8FA6D1] focus:outline-none focus:ring-1 focus:ring-[#C9A24A] focus:border-[#C9A24A]"
+                    placeholder="Special kitchen notes (e.g. extra napkins)"
+                    className="w-full px-4 py-2.5 rounded-full glass-pill text-xs text-white placeholder-txt-muted focus:outline-none focus:border-accent"
                   />
                 </div>
 
                 {errorMsg && (
-                  <div className="p-2.5 rounded-lg bg-[#B5443A]/10 border border-[#B5443A]/30 text-xs text-[#B5443A] font-medium">
+                  <div className="p-3 rounded-2xl bg-danger/15 border border-danger/35 text-xs text-danger font-medium">
                     {errorMsg}
                   </div>
                 )}
 
                 {/* Bill Breakdown */}
-                <div className="bg-[#F3EADB] p-3 rounded-lg border border-[#E2D3B8] space-y-1.5 text-xs">
-                  <div className="flex justify-between text-[#3A5BA0]">
+                <div className="glass-card p-3.5 rounded-2xl space-y-1.5 text-xs">
+                  <div className="flex justify-between text-txt-secondary">
                     <span>Items Total ({cartItems.reduce((acc, i) => acc + i.quantity, 0)} items)</span>
-                    <span className="font-semibold text-[#14295A]">₹{cartSubtotal}</span>
+                    <span className="font-semibold text-white">₹ {cartSubtotal}</span>
                   </div>
-                  <div className="flex justify-between text-[#3A5BA0]">
+                  <div className="flex justify-between text-txt-secondary">
                     <span>Service Mode</span>
-                    <span className="font-semibold text-[#14295A]">
+                    <span className="font-semibold text-white">
                       {orderType === 'Dine-In' ? 'Dine-In' : 'Self Takeaway'}
                     </span>
                   </div>
-                  <div className="pt-1.5 border-t border-[#E2D3B8] flex justify-between font-bold text-sm text-[#14295A] font-heading">
+                  <div className="pt-2 border-t border-white/10 flex justify-between font-extrabold text-sm text-white font-heading">
                     <span>Payable Total</span>
-                    <span>₹{finalTotal}</span>
+                    <span className="text-accent-amber">₹ {finalTotal}</span>
                   </div>
                 </div>
 
@@ -354,28 +373,28 @@ export default function CartDrawer({ onOrderSuccess }) {
 
           </div>
 
-          {/* Sticky Footer Actions */}
+          {/* Sticky Frosted Bottom Action Bar */}
           {cartItems.length > 0 && (
-            <div className="p-4 sm:p-5 border-t border-[#E2D3B8] bg-[#FBF7EF] space-y-2">
+            <div className="p-4 border-t border-white/10 bg-[#14110F]/95 space-y-2">
               <button
                 type="button"
                 onClick={handleWhatsAppOrder}
                 disabled={isSubmitting}
-                className="w-full py-3 px-4 rounded-lg bg-[#3F7D5C] hover:bg-[#326449] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 shadow-xs"
+                className="w-full py-3.5 px-5 rounded-full btn-flame text-xs sm:text-sm font-bold flex items-center justify-between gap-2 disabled:opacity-50"
               >
-                <MessageCircle className="w-4 h-4 fill-white shrink-0" />
-                <span>
-                  {isSubmitting ? 'Placing Order...' : `Order on WhatsApp • ₹${finalTotal}`}
+                <span className="flex items-center gap-2">
+                  <MessageCircle className="w-4 h-4 fill-white shrink-0" />
+                  <span>{isSubmitting ? 'Placing Order...' : 'Order on WhatsApp'}</span>
                 </span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span className="font-extrabold">₹ {finalTotal}</span>
               </button>
 
               {selectedOutlet?.phone && (
                 <a
                   href={`tel:${selectedOutlet.phone}`}
-                  className="w-full py-2 px-3 rounded-lg bg-transparent border border-[#14295A] text-[#14295A] hover:bg-[#F3EADB] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                  className="w-full py-2.5 px-4 rounded-full glass-pill text-txt-secondary hover:text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Phone className="w-3.5 h-3.5" />
+                  <Phone className="w-3.5 h-3.5 text-accent-amber" />
                   <span>Call Kitchen ({selectedOutlet.phone})</span>
                 </a>
               )}

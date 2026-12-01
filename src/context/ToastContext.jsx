@@ -43,7 +43,7 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={value}>
       {children}
 
-      {/* Global Toast Container */}
+      {/* Global Frosted Glass Toast Container */}
       <div
         aria-live="polite"
         aria-atomic="true"
@@ -57,21 +57,21 @@ export function ToastProvider({ children }) {
             <div
               key={item.id}
               role="status"
-              className={`pointer-events-auto bg-[#FBF7EF] text-[#14295A] rounded-xl border shadow-2xl p-3.5 flex items-start gap-3 animate-toast-in ${
+              className={`pointer-events-auto glass-dock text-txt-primary rounded-2xl p-3.5 flex items-start gap-3 animate-toast-in ${
                 isSuccess
-                  ? 'border-[#3F7D5C]/50'
+                  ? 'border-success/45'
                   : isError
-                  ? 'border-[#B5443A]/50'
-                  : 'border-[#C9A24A]'
+                  ? 'border-danger/45'
+                  : 'border-accent/45'
               }`}
             >
               <div
-                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                   isSuccess
-                    ? 'bg-[#3F7D5C]/15 text-[#3F7D5C]'
+                    ? 'bg-success/15 text-success'
                     : isError
-                    ? 'bg-[#B5443A]/15 text-[#B5443A]'
-                    : 'bg-[#C9A24A]/20 text-[#9C7A2E]'
+                    ? 'bg-danger/15 text-danger'
+                    : 'bg-accent/15 text-accent-amber'
                 }`}
               >
                 {isSuccess ? (
@@ -85,9 +85,9 @@ export function ToastProvider({ children }) {
 
               <div className="flex-1 min-w-0">
                 {item.title && (
-                  <div className="text-xs font-bold text-[#14295A] font-heading">{item.title}</div>
+                  <div className="text-xs font-bold text-white font-heading">{item.title}</div>
                 )}
-                <p className="text-xs text-[#3A5BA0] leading-snug break-words mt-0.5">
+                <p className="text-xs text-txt-secondary leading-snug break-words mt-0.5">
                   {item.message}
                 </p>
               </div>
@@ -96,7 +96,7 @@ export function ToastProvider({ children }) {
                 type="button"
                 onClick={() => removeToast(item.id)}
                 aria-label="Dismiss notification"
-                className="p-1 rounded-md text-[#3A5BA0] hover:text-[#14295A] hover:bg-[#F3EADB] transition-colors shrink-0"
+                className="p-1 rounded-full text-txt-muted hover:text-white hover:bg-white/10 transition-colors shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

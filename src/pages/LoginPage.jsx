@@ -31,7 +31,6 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Read optional redirect query param
   const queryParams = new URLSearchParams(location.search);
   const redirectTarget = queryParams.get('redirect');
 
@@ -69,7 +68,6 @@ export default function LoginPage() {
     return '/';
   };
 
-  // Role-based automatic redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated && user) {
       navigate(resolvePostLoginRoute(user), { replace: true });
@@ -115,186 +113,175 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex flex-col justify-center items-center py-8 sm:py-12 px-4 sm:px-6 relative z-10">
-
-      {/* Centered Main Card Container: Max Width 960px, Split in Two Halves on Desktop (>=900px) */}
+    <div className="min-h-screen flex flex-col justify-center items-center py-8 sm:py-12 px-4 sm:px-6 relative z-10">
+      {/* Main Frosted Glass Split Card */}
       <div
-        className={`w-full max-w-[960px] bg-[#FBF7EF] rounded-2xl border border-[#E2D3B8] shadow-2xl overflow-hidden grid grid-cols-1 min-[900px]:grid-cols-12 animate-scale-in ${isShaking ? 'shake-error' : ''
-          }`}
+        className={`w-full max-w-[940px] glass-card rounded-[28px] overflow-hidden grid grid-cols-1 min-[900px]:grid-cols-12 animate-scale-in ${
+          isShaking ? 'shake-error' : ''
+        }`}
       >
+        {/* LEFT HALF: Warm Smoky Espresso Brand Showcase (Desktop >= 900px) */}
+        <div className="hidden min-[900px]:flex min-[900px]:col-span-5 flex-col justify-between p-8 lg:p-10 bg-gradient-to-b from-[#2B1B12]/90 via-[#1D1612]/95 to-[#16120F] border-r border-white/10 relative overflow-hidden">
+          <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-accent/25 blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-12 -right-12 w-48 h-48 rounded-full bg-accent-amber/15 blur-3xl pointer-events-none" />
 
-        {/* LEFT HALF: Solid Navy 900 Brand Showcase Panel (Desktop >=900px only) */}
-        <div className="hidden min-[900px]:flex min-[900px]:col-span-5 flex-col justify-between p-8 lg:p-10 bg-[#14295A] text-[#FBF7EF] border-r border-[#1F3D7A] relative overflow-hidden">
-
-          {/* Subtle Ambient Decorative Glows */}
-          <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-[#C9A24A]/15 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-12 -right-12 w-48 h-48 rounded-full bg-[#E8CF8F]/10 blur-3xl pointer-events-none" />
-
-          {/* Top Brand Header */}
+          {/* Brand Header */}
           <div className="relative z-10 space-y-2">
             <Link to="/" className="inline-flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-xl bg-[#1F3D7A] text-[#E8CF8F] flex items-center justify-center shadow-xs border border-[#3A5BA0] group-hover:border-[#C9A24A] transition-colors">
-                <CupSoda className="w-5 h-5 text-[#E8CF8F]" />
+              <div className="w-10 h-10 rounded-full bg-accent/15 text-accent flex items-center justify-center border border-accent/40">
+                <CupSoda className="w-5 h-5" />
               </div>
-              <span className="text-2xl font-bold tracking-tight text-[#FBF7EF] font-heading leading-tight">
-                Dream Bubbles
+              <span className="text-2xl font-extrabold tracking-tight text-white font-heading leading-tight">
+                Dream <span className="text-accent-amber">Bubbles</span>
               </span>
             </Link>
-            <p className="text-[#E8CF8F] text-xs font-semibold uppercase tracking-wider pl-0.5">
-              Your Chicken Items, your way
+            <p className="text-accent-amber text-xs font-bold uppercase tracking-wider pl-0.5">
+              Good Food • Good Mood!
             </p>
           </div>
 
-          {/* Center Product Showcase Visual */}
+          {/* Center Product Showcase */}
           <div className="relative z-10 my-6">
             {bestsellerLoading ? (
-              <div className="h-44 rounded-xl border border-[#3A5BA0]/60 bg-[#1F3D7A]/50 animate-pulse" />
+              <div className="h-44 rounded-2xl border border-white/10 bg-white/[0.06] animate-pulse" />
             ) : bestseller ? (
-              <div className="relative rounded-xl overflow-hidden border border-[#3A5BA0]/60 shadow-lg bg-[#1F3D7A]/50">
+              <div className="relative rounded-2xl overflow-hidden border border-white/15 shadow-2xl bg-[#241E1A]">
                 <SafeImage
                   src={bestseller.imageUrl || bestseller.image}
                   alt={bestseller.name}
                   className="w-full h-44 object-cover"
-                  placeholderClassName="w-full h-44 bg-[#1F3D7A]/40 text-[#E8CF8F]/80"
-                  iconClassName="w-10 h-10"
+                  iconClassName="w-10 h-10 text-accent-amber/80"
                   loading="eager"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#14295A]/80 via-transparent to-transparent" />
-                <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#FBF7EF] font-bold truncate">{bestseller.name}</span>
-                  <span className="text-[#E8CF8F] font-semibold bg-[#14295A]/80 px-2 py-0.5 rounded border border-[#C9A24A]/30 shrink-0">
-                    ₹{bestseller.price}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-white font-bold truncate">{bestseller.name}</span>
+                  <span className="text-accent-amber font-extrabold bg-black/75 px-2.5 py-0.5 rounded-full border border-accent/35 shrink-0">
+                    ₹ {bestseller.price}
                   </span>
                 </div>
               </div>
             ) : (
-              <div className="h-44 rounded-xl border border-[#3A5BA0]/60 bg-[#1F3D7A]/40 flex flex-col items-center justify-center gap-2 text-center px-4">
-                <CupSoda className="w-10 h-10 text-[#E8CF8F]/80" />
-                <span className="text-xs text-[#DCE4F3] font-medium">
-                  Freshly brewed across Kolkata kitchens
+              <div className="h-44 rounded-2xl border border-white/10 bg-white/[0.04] flex flex-col items-center justify-center gap-2 text-center px-4">
+                <CupSoda className="w-10 h-10 text-accent-amber" />
+                <span className="text-xs text-txt-secondary font-medium">
+                  Freshly prepared across Kolkata kitchens
                 </span>
               </div>
             )}
           </div>
 
-          {/* Bottom 3 Perks with Staggered Fade Up */}
-          <div className="relative z-10 space-y-3 pt-2 border-t border-[#1F3D7A]">
-            <div className="flex items-center gap-2.5 text-xs text-[#DCE4F3] perk-stagger-1">
-              <div className="w-7 h-7 rounded-lg bg-[#1F3D7A] flex items-center justify-center shrink-0 border border-[#3A5BA0]/50 text-[#C9A24A]">
-                <Clock className="w-3.5 h-3.5 text-[#C9A24A]" />
+          {/* Bottom Perks */}
+          <div className="relative z-10 space-y-3 pt-3 border-t border-white/10">
+            <div className="flex items-center gap-2.5 text-xs text-txt-secondary perk-stagger-1">
+              <div className="w-7 h-7 rounded-full bg-accent/15 flex items-center justify-center shrink-0 border border-accent/30 text-accent">
+                <Clock className="w-3.5 h-3.5" />
               </div>
-              <span className="font-medium">Track orders in real time</span>
+              <span className="font-medium">Real-time kitchen order status</span>
             </div>
 
-            <div className="flex items-center gap-2.5 text-xs text-[#DCE4F3] perk-stagger-2">
-              <div className="w-7 h-7 rounded-lg bg-[#1F3D7A] flex items-center justify-center shrink-0 border border-[#3A5BA0]/50 text-[#C9A24A]">
-                <Heart className="w-3.5 h-3.5 text-[#C9A24A]" />
+            <div className="flex items-center gap-2.5 text-xs text-txt-secondary perk-stagger-2">
+              <div className="w-7 h-7 rounded-full bg-accent/15 flex items-center justify-center shrink-0 border border-accent/30 text-accent">
+                <Heart className="w-3.5 h-3.5" />
               </div>
-              <span className="font-medium">Save favourite drinks & sugar levels</span>
+              <span className="font-medium">Save favorite drinks & add-ons</span>
             </div>
 
-            <div className="flex items-center gap-2.5 text-xs text-[#DCE4F3] perk-stagger-3">
-              <div className="w-7 h-7 rounded-lg bg-[#1F3D7A] flex items-center justify-center shrink-0 border border-[#3A5BA0]/50 text-[#C9A24A]">
-                <Zap className="w-3.5 h-3.5 text-[#C9A24A]" />
+            <div className="flex items-center gap-2.5 text-xs text-txt-secondary perk-stagger-3">
+              <div className="w-7 h-7 rounded-full bg-accent/15 flex items-center justify-center shrink-0 border border-accent/30 text-accent">
+                <Zap className="w-3.5 h-3.5" />
               </div>
-              <span className="font-medium">Faster checkout to nearest kitchen</span>
+              <span className="font-medium">Instant checkout to nearest kitchen</span>
             </div>
           </div>
-
         </div>
 
-        {/* RIGHT HALF: Solid Beige 50 Form Panel */}
-        <div className="col-span-1 min-[900px]:col-span-7 p-6 sm:p-10 flex flex-col justify-center bg-[#FBF7EF]">
-
-          {/* Mobile-Only Header with Logo & Brand Name */}
-          <div className="min-[900px]:hidden flex items-center gap-2.5 mb-5 pb-4 border-b border-[#E2D3B8]">
+        {/* RIGHT HALF: Frosted Dark Form Panel */}
+        <div className="col-span-1 min-[900px]:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+          {/* Mobile Brand Header */}
+          <div className="min-[900px]:hidden flex items-center gap-2.5 mb-5 pb-4 border-b border-white/10">
             <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#14295A] text-[#E8CF8F] flex items-center justify-center shadow-xs border border-[#C9A24A]">
-                <CupSoda className="w-4 h-4 text-[#E8CF8F]" />
+              <div className="w-9 h-9 rounded-full bg-accent/15 text-accent flex items-center justify-center border border-accent/35">
+                <CupSoda className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-lg font-bold tracking-tight text-[#14295A] font-heading block leading-tight">
-                  Dream Bubbles
+                <span className="text-lg font-extrabold tracking-tight text-white font-heading block leading-tight">
+                  Dream <span className="text-accent-amber">Bubbles</span>
                 </span>
-                <span className="text-[10px] text-[#9C7A2E] font-semibold uppercase tracking-wider">
-                  Your Chicken Items, your way
+                <span className="text-[10px] text-accent-amber font-semibold uppercase tracking-wider">
+                  Good Food • Good Mood!
                 </span>
               </div>
             </Link>
           </div>
 
-          {/* Heading & Subtext */}
+          {/* Heading */}
           <div className="space-y-1">
-            <h1 className="text-[28px] font-bold text-[#14295A] font-heading leading-tight">
+            <h1 className="text-2xl sm:text-[28px] font-extrabold text-white font-heading leading-tight">
               {mode === 'login' ? 'Welcome back' : 'Create an account'}
             </h1>
-            <p className="text-sm text-[#3A5BA0]">
+            <p className="text-xs sm:text-sm text-txt-secondary">
               {mode === 'login'
-                ? 'Sign in to order and track your drinks'
-                : 'Join Dream Bubbles for faster orders and perks'}
+                ? 'Sign in to customize and track your orders'
+                : 'Join Dream Bubbles for faster orders and saved favorites'}
             </p>
           </div>
 
-          {/* Segmented Control on Beige-100 with Sliding Gold-500 Pill */}
-          <div className="relative p-1 bg-[#F3EADB] rounded-xl border border-[#E2D3B8] flex items-center my-6">
-            {/* Sliding Pill Indicator */}
+          {/* Sliding Flame-Orange Segmented Pill */}
+          <div className="relative p-1 glass-pill rounded-full flex items-center my-5">
             <div
-              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] bg-[#C9A24A] rounded-lg shadow-xs transition-transform duration-250 ease-out ${mode === 'register' ? 'translate-x-full' : 'translate-x-0'
-                }`}
+              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] btn-flame rounded-full transition-transform duration-250 ease-out ${
+                mode === 'register' ? 'translate-x-full' : 'translate-x-0'
+              }`}
             />
-            {/* Sign In Tab Button */}
             <button
               type="button"
               onClick={() => {
                 setMode('login');
                 setErrorMsg('');
               }}
-              className={`relative z-10 w-1/2 py-2 text-xs sm:text-sm font-bold text-center transition-colors ${mode === 'login' ? 'text-[#14295A]' : 'text-[#14295A]/70 hover:text-[#14295A]'
-                }`}
+              className={`relative z-10 w-1/2 py-2 text-xs sm:text-sm font-bold text-center transition-colors ${
+                mode === 'login' ? 'text-white' : 'text-txt-secondary hover:text-white'
+              }`}
             >
               Sign In
             </button>
-            {/* Register Tab Button */}
             <button
               type="button"
               onClick={() => {
                 setMode('register');
                 setErrorMsg('');
               }}
-              className={`relative z-10 w-1/2 py-2 text-xs sm:text-sm font-bold text-center transition-colors ${mode === 'register' ? 'text-[#14295A]' : 'text-[#14295A]/70 hover:text-[#14295A]'
-                }`}
+              className={`relative z-10 w-1/2 py-2 text-xs sm:text-sm font-bold text-center transition-colors ${
+                mode === 'register' ? 'text-white' : 'text-txt-secondary hover:text-white'
+              }`}
             >
               Register
             </button>
           </div>
 
-          {/* Inline Error Announcement (with aria-live for accessibility) */}
-          <div aria-live="polite" className="min-h-[1.5rem] mb-2">
+          {/* Error Banner */}
+          <div aria-live="polite" className="min-h-[1rem] mb-2">
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3 rounded-[10px] bg-[#B5443A]/10 border border-[#B5443A]/30 text-xs text-[#B5443A] flex items-start gap-2"
+                className="p-3 rounded-2xl bg-danger/15 border border-danger/35 text-xs text-danger flex items-start gap-2"
               >
-                <AlertCircle className="w-4 h-4 text-[#B5443A] shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{errorMsg}</span>
               </div>
             )}
           </div>
 
-          {/* Authentication Form */}
+          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
-
-            {/* Full Name field (Register only with smooth crossfade) */}
             {mode === 'register' && (
-              <div className="space-y-1.5 transition-opacity duration-200">
-                <label
-                  htmlFor="register-name"
-                  className="block text-xs font-semibold text-[#14295A]"
-                >
+              <div className="space-y-1.5">
+                <label htmlFor="register-name" className="block text-xs font-semibold text-txt-secondary">
                   Full name
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#3A5BA0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <User className="w-4 h-4 text-txt-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="register-name"
                     type="text"
@@ -302,22 +289,18 @@ export default function LoginPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Priya Sharma"
-                    className="w-full h-12 pl-10 pr-3.5 rounded-[10px] bg-[#F3EADB] border border-[#E2D3B8] text-xs sm:text-sm text-[#14295A] placeholder-[#8FA6D1] focus:border-[#C9A24A] focus:ring-[3px] focus:ring-[#C9A24A]/25 focus:outline-none transition-all"
+                    className="w-full h-12 pl-11 pr-4 rounded-full glass-pill text-xs sm:text-sm text-white placeholder-txt-muted focus:border-accent focus:outline-none transition-all"
                   />
                 </div>
               </div>
             )}
 
-            {/* Email Address field */}
             <div className="space-y-1.5">
-              <label
-                htmlFor="auth-email"
-                className="block text-xs font-semibold text-[#14295A]"
-              >
+              <label htmlFor="auth-email" className="block text-xs font-semibold text-txt-secondary">
                 Email address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#3A5BA0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Mail className="w-4 h-4 text-txt-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="auth-email"
                   type="email"
@@ -325,44 +308,36 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full h-12 pl-10 pr-3.5 rounded-[10px] bg-[#F3EADB] border border-[#E2D3B8] text-xs sm:text-sm text-[#14295A] placeholder-[#8FA6D1] focus:border-[#C9A24A] focus:ring-[3px] focus:ring-[#C9A24A]/25 focus:outline-none transition-all"
+                  className="w-full h-12 pl-11 pr-4 rounded-full glass-pill text-xs sm:text-sm text-white placeholder-txt-muted focus:border-accent focus:outline-none transition-all"
                 />
               </div>
             </div>
 
-            {/* Phone field (Register only with smooth crossfade) */}
             {mode === 'register' && (
-              <div className="space-y-1.5 transition-opacity duration-200">
-                <label
-                  htmlFor="register-phone"
-                  className="block text-xs font-semibold text-[#14295A]"
-                >
+              <div className="space-y-1.5">
+                <label htmlFor="register-phone" className="block text-xs font-semibold text-txt-secondary">
                   Phone number (WhatsApp)
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-[#3A5BA0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Phone className="w-4 h-4 text-txt-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="register-phone"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full h-12 pl-10 pr-3.5 rounded-[10px] bg-[#F3EADB] border border-[#E2D3B8] text-xs sm:text-sm text-[#14295A] placeholder-[#8FA6D1] focus:border-[#C9A24A] focus:ring-[3px] focus:ring-[#C9A24A]/25 focus:outline-none transition-all"
+                    className="w-full h-12 pl-11 pr-4 rounded-full glass-pill text-xs sm:text-sm text-white placeholder-txt-muted focus:border-accent focus:outline-none transition-all"
                   />
                 </div>
               </div>
             )}
 
-            {/* Password field with show/hide toggle */}
             <div className="space-y-1.5">
-              <label
-                htmlFor="auth-password"
-                className="block text-xs font-semibold text-[#14295A]"
-              >
+              <label htmlFor="auth-password" className="block text-xs font-semibold text-txt-secondary">
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#3A5BA0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Lock className="w-4 h-4 text-txt-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="auth-password"
                   type={showPassword ? 'text' : 'password'}
@@ -370,27 +345,26 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full h-12 pl-10 pr-11 rounded-[10px] bg-[#F3EADB] border border-[#E2D3B8] text-xs sm:text-sm text-[#14295A] placeholder-[#8FA6D1] focus:border-[#C9A24A] focus:ring-[3px] focus:ring-[#C9A24A]/25 focus:outline-none transition-all"
+                  className="w-full h-12 pl-11 pr-11 rounded-full glass-pill text-xs sm:text-sm text-white placeholder-txt-muted focus:border-accent focus:outline-none transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#3A5BA0] hover:text-[#14295A] p-1 transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-txt-muted hover:text-white p-1 transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
-            {/* Row below password: Remember me checkbox + Forgot password link */}
             <div className="flex items-center justify-between text-xs pt-0.5">
-              <label className="flex items-center gap-2 cursor-pointer select-none text-[#14295A]">
+              <label className="flex items-center gap-2 cursor-pointer select-none text-txt-secondary">
                 <input
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-[#E2D3B8] text-[#C9A24A] accent-[#C9A24A] focus:ring-1 focus:ring-[#C9A24A] cursor-pointer"
+                  className="w-4 h-4 rounded accent-[#FF7A1A] cursor-pointer"
                 />
                 <span className="font-medium">Remember me</span>
               </label>
@@ -400,21 +374,20 @@ export default function LoginPage() {
                 onClick={() =>
                   alert('Password reset link has been dispatched to your registered email.')
                 }
-                className="text-[#9C7A2E] hover:underline font-semibold transition-colors"
+                className="text-accent-amber hover:text-white font-semibold transition-colors"
               >
                 Forgot password?
               </button>
             </div>
 
-            {/* Submit Button: Full width 48px, Gold-500 with Shimmer */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-12 rounded-[10px] bg-[#C9A24A] hover:bg-[#E8CF8F] text-[#14295A] font-bold text-xs sm:text-sm btn-shimmer transition-colors flex items-center justify-center gap-2 shadow-xs disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+              className="w-full h-12 rounded-full btn-flame btn-shimmer text-xs sm:text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed mt-2"
             >
               {loading ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin text-[#14295A]" />
+                  <RefreshCw className="w-4 h-4 animate-spin text-white" />
                   <span>{mode === 'login' ? 'Signing in…' : 'Creating account…'}</span>
                 </>
               ) : (
@@ -426,34 +399,30 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Demo Credentials Collapsible Section (Hidden completely in production) */}
+          {/* Demo Accounts Collapsible */}
           {!isProduction && (
-            <div className="mt-6 pt-4 border-t border-[#E2D3B8]">
+            <div className="mt-6 pt-4 border-t border-white/10">
               <button
                 type="button"
                 onClick={() => setShowDemoChips(!showDemoChips)}
-                className="inline-flex items-center gap-1 text-xs text-[#3A5BA0] hover:text-[#14295A] font-medium transition-colors"
+                className="inline-flex items-center gap-1 text-xs text-txt-secondary hover:text-white font-medium transition-colors"
               >
                 <span>Try a demo account</span>
-                {showDemoChips ? (
-                  <ChevronUp className="w-3.5 h-3.5" />
-                ) : (
-                  <ChevronDown className="w-3.5 h-3.5" />
-                )}
+                {showDemoChips ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               </button>
 
               {showDemoChips && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 animate-fadeIn">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
                   <button
                     type="button"
                     onClick={() => handleQuickFill('admin')}
-                    className="p-2.5 rounded-lg border border-[#E2D3B8] bg-[#F3EADB] hover:bg-[#E2D3B8]/60 text-left transition-colors"
+                    className="p-2.5 rounded-2xl pill-opt text-left"
                   >
-                    <div className="flex items-center gap-1 font-bold text-xs text-[#14295A]">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#9C7A2E]" />
+                    <div className="flex items-center gap-1 font-bold text-xs text-white">
+                      <ShieldCheck className="w-3.5 h-3.5 text-accent-amber" />
                       <span>Admin</span>
                     </div>
-                    <div className="text-[10px] text-[#3A5BA0] mt-0.5 truncate">
+                    <div className="text-[10px] text-txt-muted mt-0.5 truncate">
                       admin@dreambubbles.com
                     </div>
                   </button>
@@ -461,13 +430,13 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => handleQuickFill('outlet')}
-                    className="p-2.5 rounded-lg border border-[#E2D3B8] bg-[#F3EADB] hover:bg-[#E2D3B8]/60 text-left transition-colors"
+                    className="p-2.5 rounded-2xl pill-opt text-left"
                   >
-                    <div className="flex items-center gap-1 font-bold text-xs text-[#14295A]">
-                      <Store className="w-3.5 h-3.5 text-[#9C7A2E]" />
+                    <div className="flex items-center gap-1 font-bold text-xs text-white">
+                      <Store className="w-3.5 h-3.5 text-accent-amber" />
                       <span>Outlet</span>
                     </div>
-                    <div className="text-[10px] text-[#3A5BA0] mt-0.5 truncate">
+                    <div className="text-[10px] text-txt-muted mt-0.5 truncate">
                       outlet@dreambubbles.com
                     </div>
                   </button>
@@ -475,13 +444,13 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => handleQuickFill('customer')}
-                    className="p-2.5 rounded-lg border border-[#E2D3B8] bg-[#F3EADB] hover:bg-[#E2D3B8]/60 text-left transition-colors"
+                    className="p-2.5 rounded-2xl pill-opt text-left"
                   >
-                    <div className="flex items-center gap-1 font-bold text-xs text-[#14295A]">
-                      <UserCheck className="w-3.5 h-3.5 text-[#9C7A2E]" />
+                    <div className="flex items-center gap-1 font-bold text-xs text-white">
+                      <UserCheck className="w-3.5 h-3.5 text-accent-amber" />
                       <span>Customer</span>
                     </div>
-                    <div className="text-[10px] text-[#3A5BA0] mt-0.5 truncate">
+                    <div className="text-[10px] text-txt-muted mt-0.5 truncate">
                       customer@dreambubbles.com
                     </div>
                   </button>
@@ -489,22 +458,19 @@ export default function LoginPage() {
               )}
             </div>
           )}
-
         </div>
-
       </div>
 
-      {/* "← Back to menu" link below the card in beige-100 */}
+      {/* Back to menu link */}
       <div className="mt-6 text-center">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F3EADB] hover:text-white transition-colors py-1 px-3 rounded-lg hover:bg-white/10"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-txt-secondary hover:text-white transition-colors py-1.5 px-4 rounded-full glass-pill"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-[#F3EADB]" />
-          <span>← Back to menu</span>
+          <ArrowLeft className="w-3.5 h-3.5 text-accent-amber" />
+          <span>Back to menu</span>
         </Link>
       </div>
-
     </div>
   );
 }

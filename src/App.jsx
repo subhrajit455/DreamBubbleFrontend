@@ -43,7 +43,7 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans text-ink antialiased relative z-10 ${(isAdmin || isOutletPortal) ? 'page-overlay' : ''}`}>
+    <div className={`min-h-screen flex flex-col font-sans text-ink antialiased relative z-10 ${isStorefront ? 'storefront-theme' : ''} ${(isAdmin || isOutletPortal) ? 'page-overlay' : ''}`}>
       
       {/* Top Customer Navbar: Rendered ONLY on customer storefront routes */}
       {isStorefront && <Navbar />}

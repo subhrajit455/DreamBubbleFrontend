@@ -281,11 +281,11 @@ export default function WhatsAppChatbox({ onOrderSuccess }) {
     <>
       {/* Floating Trigger Button with official WhatsApp look */}
       {!isOpen && (
-        <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3">
-          {/* Friendly tooltip bubble on hover/idle */}
+        <div className="fixed bottom-24 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3">
+          {/* Friendly frosted glass tooltip bubble on hover/idle */}
           <div
             onClick={handleOpenChat}
-            className="hidden sm:flex items-center gap-2 bg-[#14295A] text-[#FBF7EF] px-3.5 py-2 rounded-full shadow-lg border border-[#C9A24A]/40 text-xs font-semibold cursor-pointer hover:border-[#C9A24A] transition-all hover:scale-105"
+            className="hidden sm:flex items-center gap-2 glass-dock text-white px-4 py-2 rounded-full text-xs font-semibold cursor-pointer hover:border-accent/50 transition-all hover:scale-105"
           >
             <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse"></span>
             <span>Order on WhatsApp 🧋 (Takeaway & Dine-In)</span>
@@ -294,11 +294,11 @@ export default function WhatsAppChatbox({ onOrderSuccess }) {
           <button
             onClick={handleOpenChat}
             aria-label="Open WhatsApp Chat Order Assistant"
-            className="relative group w-14 h-14 rounded-full bg-[#25D366] text-white shadow-xl flex items-center justify-center hover:bg-[#20BA56] hover:scale-110 active:scale-95 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-[#25D366]/40"
+            className="relative group w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white shadow-[0_8px_28px_rgba(37,211,102,0.4)] flex items-center justify-center hover:bg-[#20BA56] hover:scale-110 active:scale-95 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-[#25D366]/40"
           >
             {/* SVG WhatsApp Logo */}
             <svg
-              className="w-8 h-8 fill-current drop-shadow-xs"
+              className="w-7 h-7 sm:w-8 sm:h-8 fill-current drop-shadow-xs"
               viewBox="0 0 24 24"
               xmlns="http://www.w3.org/2000/svg"
             >
@@ -306,13 +306,13 @@ export default function WhatsAppChatbox({ onOrderSuccess }) {
             </svg>
 
             {/* Pulsing online badge */}
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#14295A] border-2 border-white flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#161311] border-2 border-white flex items-center justify-center">
               <span className="w-2 h-2 rounded-full bg-[#25D366] animate-ping"></span>
             </span>
 
             {/* Unread notification badge */}
             {unreadBadge && (
-              <span className="absolute -top-1.5 -left-1.5 bg-[#B5443A] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-xs">
+              <span className="absolute -top-1.5 -left-1.5 bg-[#FF4D3D] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#161311] shadow-xs">
                 1
               </span>
             )}
@@ -322,7 +322,7 @@ export default function WhatsAppChatbox({ onOrderSuccess }) {
 
       {/* WhatsApp Interactive Chat Modal */}
       {isOpen && (
-        <div className="fixed bottom-20 right-3 sm:bottom-6 sm:right-6 z-50 w-[95vw] sm:w-[420px] h-[calc(100vh-100px)] sm:h-[640px] max-h-[88vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-[#075E54]/30 bg-[#EFEAE2] animate-in fade-in slide-in-from-bottom-6 duration-200">
+        <div className="fixed bottom-24 right-3 sm:bottom-6 sm:right-6 z-50 w-[95vw] sm:w-[420px] h-[calc(100vh-115px)] sm:h-[640px] max-h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-white/15 bg-[#EFEAE2] animate-in fade-in slide-in-from-bottom-6 duration-200">
           
           {/* 1. WhatsApp Styled Header */}
           <div className="bg-[#075E54] text-white p-3.5 flex items-center justify-between border-b border-[#128C7E]/40 shadow-sm">

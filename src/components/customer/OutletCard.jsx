@@ -32,32 +32,31 @@ export default function OutletCard({ outlet, onSelect, isSelected }) {
 
   return (
     <div
-      className={`rounded-card border bg-[#FBF7EF] text-[#14295A] overflow-hidden transition-colors flex flex-col justify-between shadow-card ${
-        isSelected
-          ? 'border-[#C9A24A] ring-2 ring-[#C9A24A]'
-          : 'border-[#E2D3B8] hover:border-[#C9A24A]'
+      className={`rounded-[24px] glass-card glass-card-hover p-3 flex flex-col justify-between transition-all ${
+        isSelected ? 'border-accent/70 ring-1 ring-accent/50' : ''
       }`}
     >
       <div>
         {/* Outlet Image */}
-        <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-[#F3EADB]">
+        <div className="relative h-40 sm:h-44 w-full rounded-[18px] overflow-hidden bg-[#241E1A]">
           <SafeImage
             src={outlet.imageUrl}
             alt={outlet.name}
             className="w-full h-full object-cover"
             loading="lazy"
-            iconClassName="w-10 h-10 text-[#9C7A2E]/75"
+            iconClassName="w-10 h-10 text-accent-amber/70"
           />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none" />
 
           {/* Rating Badge */}
-          <div className="absolute top-2 right-2 bg-white/95 px-2 py-0.5 rounded text-[11px] font-bold text-[#14295A] flex items-center gap-1 shadow-xs border border-[#E2D3B8]">
-            <Star className="w-3 h-3 text-[#C9A24A] fill-[#C9A24A]" />
+          <div className="absolute top-2.5 right-2.5 bg-black/65 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-bold text-white flex items-center gap-1 border border-white/15">
+            <Star className="w-3 h-3 text-accent-amber fill-accent-amber" />
             <span>{outlet.rating || 4.8}</span>
           </div>
 
           {/* Distance Badge */}
           {outlet.distanceKm !== undefined && (
-            <div className="absolute top-2 left-2 bg-[#14295A] text-[#E8CF8F] px-2 py-0.5 rounded text-[10px] font-semibold flex items-center gap-1 shadow-xs border border-[#C9A24A]">
+            <div className="absolute top-2.5 left-2.5 badge-spicy px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1">
               <Navigation className="w-3 h-3" />
               <span>{outlet.distanceKm} km away</span>
             </div>
@@ -65,30 +64,30 @@ export default function OutletCard({ outlet, onSelect, isSelected }) {
         </div>
 
         {/* Content Details */}
-        <div className="p-3.5 space-y-2">
+        <div className="p-2.5 pt-3.5 space-y-2">
           <div>
-            <h3 className="font-bold text-sm text-[#14295A] font-heading leading-snug truncate">
+            <h3 className="font-extrabold text-sm sm:text-base text-white font-heading leading-snug truncate">
               {outlet.name}
             </h3>
-            <p className="text-[11px] text-[#3A5BA0] font-medium">{outlet.city}</p>
+            <p className="text-[11px] text-accent-amber font-semibold">{outlet.city}</p>
           </div>
 
-          <div className="flex items-start gap-1.5 text-xs text-[#14295A]">
-            <MapPin className="w-3.5 h-3.5 text-[#8FA6D1] shrink-0 mt-0.5" />
+          <div className="flex items-start gap-1.5 text-xs text-txt-secondary">
+            <MapPin className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
             <span className="line-clamp-2 leading-relaxed">{outlet.address}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] text-[#3A5BA0]">
-            <Clock className="w-3.5 h-3.5 text-[#8FA6D1] shrink-0" />
+          <div className="flex items-center gap-1.5 text-[11px] text-txt-muted">
+            <Clock className="w-3.5 h-3.5 text-accent-amber shrink-0" />
             <span>{outlet.openingHours}</span>
           </div>
 
           {outlet.tags && outlet.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1 pt-0.5">
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
               {outlet.tags.map((tag, i) => (
                 <span
                   key={i}
-                  className="bg-[#F3EADB] text-[#14295A] text-[10px] font-medium px-1.5 py-0.2 rounded border border-[#E2D3B8]"
+                  className="bg-white/[0.06] text-txt-secondary text-[10px] font-medium px-2.5 py-0.5 rounded-full border border-white/10"
                 >
                   {tag}
                 </span>
@@ -98,15 +97,15 @@ export default function OutletCard({ outlet, onSelect, isSelected }) {
         </div>
       </div>
 
-      {/* Action Buttons: Call, WhatsApp & Select */}
-      <div className="p-3.5 pt-0 space-y-2">
+      {/* Action Buttons */}
+      <div className="p-2 pt-1 space-y-2">
         <div className="flex flex-wrap gap-1.5">
           <a
             href={`tel:${outlet.phone}`}
-            className="flex-1 min-w-[70px] flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-white border border-[#E2D3B8] hover:bg-[#F3EADB] text-[#14295A] text-xs font-semibold transition-colors"
+            className="flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2 px-2.5 rounded-full pill-opt text-xs font-semibold"
             title="Call Outlet"
           >
-            <Phone className="w-3.5 h-3.5 text-[#1F3D7A]" />
+            <Phone className="w-3.5 h-3.5 text-accent-amber" />
             <span>Call</span>
           </a>
 
@@ -114,10 +113,10 @@ export default function OutletCard({ outlet, onSelect, isSelected }) {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 min-w-[70px] flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-white border border-[#E2D3B8] hover:bg-[#F3EADB] text-[#14295A] text-xs font-semibold transition-colors"
+            className="flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2 px-2.5 rounded-full pill-opt text-xs font-semibold"
             title="Chat on WhatsApp"
           >
-            <MessageCircle className="w-3.5 h-3.5 text-[#3F7D5C]" />
+            <MessageCircle className="w-3.5 h-3.5 text-success" />
             <span>Chat</span>
           </a>
 
@@ -126,32 +125,30 @@ export default function OutletCard({ outlet, onSelect, isSelected }) {
               href={mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 min-w-[110px] flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-white border border-[#E2D3B8] hover:bg-[#F3EADB] text-[#1F3D7A] hover:text-[#C9A24A] text-[11px] font-semibold transition-colors whitespace-nowrap"
+              className="flex-1 min-w-[105px] flex items-center justify-center gap-1 py-2 px-2.5 rounded-full pill-opt text-[11px] font-semibold whitespace-nowrap"
               title="Get directions"
             >
-              <MapPin className="w-3.5 h-3.5 shrink-0" />
-              <span>Get directions</span>
+              <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
+              <span>Directions</span>
             </a>
           ) : (
-            <span className="flex-1 min-w-[80px] flex items-center justify-center py-1.5 px-2 rounded-lg bg-[#F3EADB]/50 border border-[#E2D3B8] text-[#8FA6D1] text-[11px]">
+            <span className="flex-1 min-w-[80px] flex items-center justify-center py-2 px-2 rounded-full bg-white/[0.03] border border-white/[0.06] text-txt-muted text-[11px]">
               No map
             </span>
           )}
         </div>
 
-        {/* Select Outlet Button - Gold CTA */}
+        {/* Select Outlet CTA */}
         <button
           type="button"
           onClick={handleSelect}
-          className={`w-full py-2 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs ${
-            isSelected
-              ? 'bg-[#C9A24A] text-[#14295A]'
-              : 'bg-transparent border-1.5 border-[#14295A] text-[#14295A] hover:bg-[#F3EADB]'
+          className={`w-full py-2.5 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            isSelected ? 'btn-flame text-white' : 'pill-opt hover:border-accent/50 text-white'
           }`}
         >
           {isSelected ? (
             <>
-              <Check className="w-3.5 h-3.5 text-[#14295A]" />
+              <Check className="w-3.5 h-3.5 text-white" />
               <span>Selected Kitchen</span>
             </>
           ) : (

@@ -12,6 +12,15 @@ export const CartProvider = ({ children }) => {
     }
   });
 
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dream_bubbles_favorites');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [lastPlacedOrder, setLastPlacedOrder] = useState(null);
 
@@ -23,13 +32,35 @@ export const CartProvider = ({ children }) => {
     }
   }, [cartItems]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('dream_bubbles_favorites', JSON.stringify(favorites));
+    } catch (e) {
+      console.error(e);
+    }
+  }, [favorites]);
+
+  const toggleFavorite = (productId) => {
+    if (!productId) return;
+    setFavorites((prev) =>
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+    );
+  };
+
+  const isFavorite = (productId) => favorites.includes(productId);
+
   const addToCart = (product, customization = {}) => {
     const sweetness = customization.sweetness || '100%';
     const ice = customization.ice || 'Regular Ice';
     const quantity = customization.quantity || 1;
+    const addons = Array.isArray(customization.addons) ? customization.addons : [];
+    const addonExtra = Number(customization.addonExtra || 0);
+    const unitPrice = Number(product.price) + addonExtra;
+
+    const iceWithAddons = addons.length > 0 ? `${ice} • +${addons.join(', ')}` : ice;
 
     // Unique key per item + customization
-    const cartItemId = `${product._id}-${sweetness}-${ice}`;
+    const cartItemId = `${product._id}-${sweetness}-${iceWithAddons}`;
 
     setCartItems((prev) => {
       const existing = prev.find((item) => item.cartItemId === cartItemId);
@@ -46,10 +77,11 @@ export const CartProvider = ({ children }) => {
           cartItemId,
           productId: product._id,
           name: product.name,
-          price: product.price,
-          image: product.image,
+          price: unitPrice,
+          image: product.imageUrl || product.image,
           sweetness,
-          ice,
+          ice: iceWithAddons,
+          addons,
           quantity,
         },
       ];
@@ -58,13 +90,12 @@ export const CartProvider = ({ children }) => {
     setIsCartOpen(true);
   };
 
-  const updateQuantity = (cartItemId, delta) => {
+  const updateQuantity = (cartItemId, newQuantity) => {
     setCartItems((prev) =>
       prev
         .map((item) => {
           if (item.cartItemId === cartItemId) {
-            const newQty = item.quantity + delta;
-            return newQty > 0 ? { ...item, quantity: newQty } : null;
+            return newQuantity > 0 ? { ...item, quantity: newQuantity } : null;
           }
           return item;
         })
@@ -98,6 +129,9 @@ export const CartProvider = ({ children }) => {
         setIsCartOpen,
         lastPlacedOrder,
         setLastPlacedOrder,
+        favorites,
+        toggleFavorite,
+        isFavorite,
       }}
     >
       {children}
