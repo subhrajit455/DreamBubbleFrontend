@@ -118,6 +118,12 @@ export const api = {
   login: (credentials) => request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
   register: (data) => request('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
   getMe: () => request('/auth/me'),
+  uploadProfileAvatar: (file) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    return request('/auth/avatar', { method: 'POST', body: formData });
+  },
+  deleteProfileAvatar: () => request('/auth/avatar', { method: 'DELETE' }),
 
   // Outlets
   getOutlets: (params = {}) => {
@@ -237,6 +243,40 @@ export const api = {
     }),
   deleteUploadedImage: (fileId) =>
     request(`/admin/uploads/${encodeURIComponent(fileId)}`, { method: 'DELETE' }),
+
+  // User Profile Avatar (VaisBucket)
+  uploadProfileAvatar: (file) =>
+    new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      const formData = new FormData();
+      formData.append('file', file);
+
+      xhr.open('POST', `${API_BASE}/auth/avatar`);
+      const token = getAuthToken();
+      if (token) {
+        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      }
+
+      xhr.onload = () => {
+        let data = {};
+        try {
+          data = xhr.responseText ? JSON.parse(xhr.responseText) : {};
+        } catch (_) {}
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(data);
+        } else {
+          reject(new Error(data.message || `Upload failed with status ${xhr.status}`));
+        }
+      };
+
+      xhr.onerror = () => reject(new Error('Network error while uploading profile picture.'));
+      xhr.ontimeout = () => reject(new Error('Profile picture upload timed out.'));
+      xhr.timeout = 35000;
+
+      xhr.send(formData);
+    }),
+  deleteProfileAvatar: () => request('/auth/avatar', { method: 'DELETE' }),
 
   // Analytics
   getDashboardStats: () => request('/analytics/dashboard'),

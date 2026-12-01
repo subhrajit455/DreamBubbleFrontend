@@ -72,6 +72,15 @@ export function AuthProvider({ children }) {
     [user, token, saveAuth]
   );
 
+  const updateUserProfile = useCallback(
+    (updatedFields) => {
+      if (!updatedFields) return;
+      const nextUser = user ? { ...user, ...updatedFields } : updatedFields;
+      saveAuth({ token, user: nextUser });
+    },
+    [user, token, saveAuth]
+  );
+
   const login = async ({ email, password }) => {
     setLoading(true);
     try {
@@ -82,8 +91,8 @@ export function AuthProvider({ children }) {
       }
       throw new Error(res.message || 'Login failed');
     } catch (err) {
-      // Local fallback only when backend is unreachable
-      if (!err.status) {
+      // Local fallback when backend is unreachable or proxy returns 5xx
+      if (!err.status || err.status >= 500) {
         const cleanEmail = email.trim().toLowerCase();
         if (cleanEmail === 'admin@dreambubbles.com' && password === 'admin123') {
           const fallbackUser = {
@@ -160,6 +169,7 @@ export function AuthProvider({ children }) {
     register,
     logout,
     updateAssignedOutlet,
+    updateUserProfile,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -32,7 +32,9 @@ export default function App() {
   const isAdmin = location.pathname.startsWith('/admin');
   const isOutletPortal = location.pathname.startsWith('/outlet') && location.pathname !== '/outlets';
   const isLoginPage = location.pathname === '/login';
-  const isStorefront = !isAdmin && !isOutletPortal && !isLoginPage;
+  const isMobileAppHome = location.pathname === '/';
+  const isCustomerRoute = !isAdmin && !isOutletPortal && !isLoginPage;
+  const isStorefront = isCustomerRoute && !isMobileAppHome;
 
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [whatsappUrl, setWhatsappUrl] = useState(null);
@@ -100,7 +102,7 @@ export default function App() {
       {isStorefront && <CartDrawer onOrderSuccess={handleOrderSuccess} />}
 
       {/* Floating Interactive WhatsApp Order Chatbox */}
-      {isStorefront && <WhatsAppChatbox onOrderSuccess={handleOrderSuccess} />}
+      {isCustomerRoute && <WhatsAppChatbox onOrderSuccess={handleOrderSuccess} />}
 
       {/* Order Success Modal */}
       {confirmedOrder && (

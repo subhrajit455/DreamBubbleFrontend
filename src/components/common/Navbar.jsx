@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -16,21 +16,105 @@ import {
   Tag,
   Heart,
   Menu,
+  Sparkles,
+  ChevronRight,
+  Camera,
+  Trash2,
+  Loader2,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useOutlet } from '../../context/OutletContext';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import api from '../../api/apiClient';
 import { getGoogleMapsSearchUrl } from '../../utils/outletLinks';
 
 export default function Navbar() {
   const { cartCount, setIsCartOpen, favorites } = useCart();
   const { selectedOutlet, outlets, changeSelectedOutlet, detectLocation, isLocating } = useOutlet();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout, updateUserProfile } = useAuth();
+  const { toast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
   const isAdmin = location.pathname.startsWith('/admin');
 
   const [showMobileOutletModal, setShowMobileOutletModal] = useState(false);
+  const [showProfilePopover, setShowProfilePopover] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
+  const profileRef = useRef(null);
+  const avatarInputRef = useRef(null);
+
+  useEffect(() => {
+    setAvatarLoadError(false);
+  }, [user?.avatarUrl]);
+
+  const handleAvatarFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      toast.error('Only JPEG, PNG, or WebP images are supported.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Profile picture must be 5 MB or smaller.');
+      return;
+    }
+
+    try {
+      setUploadingAvatar(true);
+      const res = await api.uploadProfileAvatar(file);
+      if (res.success && res.user) {
+        updateUserProfile(res.user);
+        setAvatarLoadError(false);
+        toast.success('Profile picture updated!');
+      }
+    } catch (err) {
+      toast.error(err.message || 'Failed to upload profile picture.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    try {
+      setUploadingAvatar(true);
+      const res = await api.deleteProfileAvatar();
+      if (res.success && res.user) {
+        updateUserProfile(res.user);
+        toast.info('Profile picture removed.');
+      }
+    } catch (err) {
+      toast.error(err.message || 'Failed to remove profile picture.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  useEffect(() => {
+    setShowProfilePopover(false);
+  }, [location.pathname, isAuthenticated]);
+
+  useEffect(() => {
+    if (!showProfilePopover) return;
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setShowProfilePopover(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setShowProfilePopover(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [showProfilePopover]);
 
   const userInitials = user?.name
     ? user.name
@@ -262,24 +346,236 @@ export default function Navbar() {
                 </Link>
               )}
 
-              {/* Circular Profile Avatar Button with Coral Notification Dot (Reference Top-Right) */}
+              {/* Circular Profile Avatar Button with Decorated Popover */}
               {isAuthenticated ? (
-                <div className="flex items-center gap-1.5">
-                  <div
-                    className="relative w-10 h-10 rounded-full glass-icon-btn flex items-center justify-center text-xs font-extrabold text-white border border-white/20 bg-gradient-to-br from-[#3D322B] to-[#211B17]"
-                    title={user.name}
-                  >
-                    <span>{userInitials}</span>
-                    <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-[#FF4D3D] ring-2 ring-[#151210]" />
-                  </div>
+                <div ref={profileRef} className="relative">
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={handleAvatarFileChange}
+                  />
                   <button
                     type="button"
-                    onClick={logout}
-                    className="hidden sm:flex w-9 h-9 rounded-full glass-icon-btn items-center justify-center text-txt-secondary hover:text-white"
-                    title="Sign Out"
+                    onClick={() => setShowProfilePopover((prev) => !prev)}
+                    aria-expanded={showProfilePopover}
+                    aria-haspopup="menu"
+                    aria-label="Open profile menu"
+                    className={`relative w-10 h-10 rounded-full glass-icon-btn flex items-center justify-center text-xs font-extrabold text-white border transition-all bg-gradient-to-br from-[#3D322B] to-[#211B17] ${
+                      showProfilePopover
+                        ? 'border-accent ring-2 ring-accent/35 scale-105'
+                        : 'border-white/20 hover:border-accent/60'
+                    }`}
                   >
-                    <LogOut className="w-3.5 h-3.5" />
+                    {user?.avatarUrl && !avatarLoadError ? (
+                      <img
+                        src={user.avatarUrl}
+                        alt={user.name}
+                        onError={() => setAvatarLoadError(true)}
+                        className="w-full h-full rounded-full object-cover"
+                      />
+                    ) : (
+                      <span>{userInitials}</span>
+                    )}
+                    <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-[#FF4D3D] ring-2 ring-[#151210]" />
                   </button>
+
+                  {showProfilePopover && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 mt-3 w-72 sm:w-80 glass-card rounded-[24px] p-4 border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.75)] z-50 overflow-hidden animate-scale-in origin-top-right"
+                    >
+                      {/* Warm ambient glow */}
+                      <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-accent/25 blur-2xl pointer-events-none" />
+                      <div className="absolute -bottom-10 -left-10 w-24 h-24 rounded-full bg-accent-amber/10 blur-2xl pointer-events-none" />
+
+                      {/* Decorated User Header with VaisBucket Avatar Upload */}
+                      <div className="relative flex items-center gap-3 pb-3.5 border-b border-white/10">
+                        <div className="relative shrink-0 group">
+                          <button
+                            type="button"
+                            onClick={() => !uploadingAvatar && avatarInputRef.current?.click()}
+                            disabled={uploadingAvatar}
+                            title="Upload profile picture"
+                            aria-label="Upload profile picture"
+                            className="relative w-14 h-14 rounded-full bg-gradient-to-br from-[#FF9033] to-[#C2440C] p-[2px] shadow-glow-orange block focus:outline-none"
+                          >
+                            <div className="w-full h-full rounded-full bg-[#211B17] overflow-hidden flex items-center justify-center text-sm font-extrabold text-white relative">
+                              {user?.avatarUrl && !avatarLoadError ? (
+                                <img
+                                  src={user.avatarUrl}
+                                  alt={user.name}
+                                  onError={() => setAvatarLoadError(true)}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <span>{userInitials}</span>
+                              )}
+                              {uploadingAvatar ? (
+                                <div className="absolute inset-0 bg-black/65 flex items-center justify-center">
+                                  <Loader2 className="w-4 h-4 text-accent-amber animate-spin" />
+                                </div>
+                              ) : (
+                                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                  <Camera className="w-4 h-4 text-white" />
+                                </div>
+                              )}
+                            </div>
+                          </button>
+
+                          {/* Mini Camera Badge */}
+                          <button
+                            type="button"
+                            onClick={() => !uploadingAvatar && avatarInputRef.current?.click()}
+                            disabled={uploadingAvatar}
+                            aria-label="Change profile photo"
+                            className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#251E19] border border-accent/60 text-accent-amber hover:bg-accent hover:text-white flex items-center justify-center shadow-md transition-colors"
+                          >
+                            <Camera className="w-3 h-3" />
+                          </button>
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-sm font-extrabold text-white font-heading truncate">
+                              {user.name}
+                            </p>
+                            <Sparkles className="w-3.5 h-3.5 text-accent-amber shrink-0" />
+                          </div>
+                          <p className="text-[11px] text-txt-muted truncate">{user.email}</p>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-accent/15 text-accent-amber border border-accent/30">
+                              {user.role === 'admin'
+                                ? 'Operations Admin'
+                                : user.role === 'outlet'
+                                ? 'Outlet Manager'
+                                : 'Dream Member'}
+                            </span>
+                            {user?.avatarUrl && !avatarLoadError && (
+                              <button
+                                type="button"
+                                onClick={handleRemoveAvatar}
+                                disabled={uploadingAvatar}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold text-txt-muted hover:text-danger bg-white/[0.04] hover:bg-danger/10 border border-white/10 transition-colors"
+                                title="Remove photo"
+                              >
+                                <Trash2 className="w-2.5 h-2.5" />
+                                <span>Remove</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Quick Stats Strip */}
+                      <div className="relative grid grid-cols-2 gap-2 py-3 border-b border-white/10">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowProfilePopover(false);
+                            setIsCartOpen(true);
+                          }}
+                          className="p-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-left transition-colors"
+                        >
+                          <div className="flex items-center justify-between text-[10px] text-txt-muted font-semibold uppercase tracking-wider">
+                            <span>In Cart</span>
+                            <ShoppingBag className="w-3 h-3 text-accent-amber" />
+                          </div>
+                          <div className="text-sm font-extrabold text-white mt-0.5">
+                            {cartCount} {cartCount === 1 ? 'item' : 'items'}
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowProfilePopover(false);
+                            handleJumpToSection('#menu');
+                          }}
+                          className="p-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-left transition-colors"
+                        >
+                          <div className="flex items-center justify-between text-[10px] text-txt-muted font-semibold uppercase tracking-wider">
+                            <span>Favorites</span>
+                            <Heart className="w-3 h-3 text-[#FF5545] fill-[#FF5545]" />
+                          </div>
+                          <div className="text-sm font-extrabold text-white mt-0.5">
+                            {favorites.length} saved
+                          </div>
+                        </button>
+                      </div>
+
+                      {/* Quick Info & Links */}
+                      <div className="relative py-2.5 space-y-1">
+                        {selectedOutlet && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowProfilePopover(false);
+                              setShowMobileOutletModal(true);
+                            }}
+                            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-white/[0.06] text-xs transition-colors text-left"
+                          >
+                            <span className="flex items-center gap-2 min-w-0 text-txt-secondary">
+                              <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
+                              <span className="truncate">{selectedOutlet.name}</span>
+                            </span>
+                            <ChevronRight className="w-3.5 h-3.5 text-txt-muted shrink-0" />
+                          </button>
+                        )}
+
+                        {user?.phone && (
+                          <div className="flex items-center gap-2 px-3 py-1.5 text-[11px] text-txt-muted">
+                            <Phone className="w-3.5 h-3.5 text-accent-amber shrink-0" />
+                            <span>{user.phone}</span>
+                          </div>
+                        )}
+
+                        {user?.role === 'admin' && (
+                          <Link
+                            to="/admin"
+                            onClick={() => setShowProfilePopover(false)}
+                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-accent/10 hover:bg-accent/20 border border-accent/25 text-xs font-bold text-accent-amber transition-colors"
+                          >
+                            <span className="flex items-center gap-2">
+                              <ShieldCheck className="w-3.5 h-3.5" />
+                              <span>Admin Portal</span>
+                            </span>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </Link>
+                        )}
+
+                        {user?.role === 'outlet' && (
+                          <Link
+                            to="/outlet"
+                            onClick={() => setShowProfilePopover(false)}
+                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-success/10 hover:bg-success/20 border border-success/25 text-xs font-bold text-success transition-colors"
+                          >
+                            <span className="flex items-center gap-2">
+                              <Store className="w-3.5 h-3.5" />
+                              <span>Outlet Portal</span>
+                            </span>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </Link>
+                        )}
+                      </div>
+
+                      {/* Sign Out Action */}
+                      <div className="relative pt-2.5 border-t border-white/10">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowProfilePopover(false);
+                            logout();
+                          }}
+                          className="w-full py-2 px-3 rounded-xl bg-danger/10 hover:bg-danger/20 border border-danger/25 text-danger text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <Link
