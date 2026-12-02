@@ -22,7 +22,6 @@ const ALL_STATUSES = [
   'Pending',
   'Confirmed',
   'Preparing',
-  'Out for Delivery',
   'Delivered',
   'Cancelled',
 ];
@@ -30,11 +29,7 @@ const ALL_STATUSES = [
 const NEXT_STATUS_ACTION = {
   Pending: { next: 'Confirmed', label: 'Confirm' },
   Confirmed: { next: 'Preparing', label: 'Start Prep' },
-  Preparing: (orderType) =>
-    orderType === 'Delivery'
-      ? { next: 'Out for Delivery', label: 'Dispatch' }
-      : { next: 'Delivered', label: 'Mark Ready / Done' },
-  'Out for Delivery': { next: 'Delivered', label: 'Delivered' },
+  Preparing: { next: 'Delivered', label: 'Mark Ready / Done' },
 };
 
 const getNextAction = (ord) => {
@@ -679,7 +674,7 @@ export default function OutletOrders() {
               {detailOrder.customerAddress && (
                 <div className="col-span-2 pt-2 border-t border-[#E2D3B8]">
                   <span className="font-bold text-[#3A5BA0] uppercase text-[10px] block">
-                    Delivery Address
+                    Table / Pickup Note
                   </span>
                   <p className="text-[#14295A] mt-0.5">{detailOrder.customerAddress}</p>
                 </div>

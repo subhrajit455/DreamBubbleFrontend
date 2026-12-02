@@ -281,7 +281,7 @@ export default function WhatsAppChatbox({ onOrderSuccess }) {
     <>
       {/* Floating Trigger Button with official WhatsApp look */}
       {!isOpen && (
-        <div className="fixed bottom-[5.5rem] right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3">
+        <div className="fixed bottom-[5.25rem] right-3 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3">
           {/* Friendly frosted glass tooltip bubble on hover/idle */}
           <div
             onClick={handleOpenChat}
@@ -294,11 +294,11 @@ export default function WhatsAppChatbox({ onOrderSuccess }) {
           <button
             onClick={handleOpenChat}
             aria-label="Open WhatsApp Chat Order Assistant"
-            className="relative group w-9 h-9 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white shadow-[0_8px_28px_rgba(37,211,102,0.4)] flex items-center justify-center hover:bg-[#20BA56] hover:scale-110 active:scale-95 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-[#25D366]/40"
+            className="relative group w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white ring-2 ring-[#0E0B09]/90 shadow-[0_8px_24px_rgba(37,211,102,0.42)] flex items-center justify-center hover:bg-[#20BA56] hover:scale-110 active:scale-95 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-[#25D366]/40"
           >
             {/* SVG WhatsApp Logo */}
             <svg
-              className="w-5 h-5 sm:w-8 sm:h-8 fill-current drop-shadow-xs"
+              className="w-6 h-6 sm:w-8 sm:h-8 fill-current drop-shadow-xs"
               viewBox="0 0 24 24"
               xmlns="http://www.w3.org/2000/svg"
             >
@@ -306,8 +306,8 @@ export default function WhatsAppChatbox({ onOrderSuccess }) {
             </svg>
 
             {/* Pulsing online badge */}
-            <span className="hidden sm:flex absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#161311] border-2 border-white items-center justify-center">
-              <span className="w-2 h-2 rounded-full bg-[#25D366] animate-ping"></span>
+            <span className="flex absolute -top-0.5 -right-0.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#161311] border-2 border-white items-center justify-center">
+              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#25D366] animate-ping"></span>
             </span>
 
             {/* Unread notification badge */}

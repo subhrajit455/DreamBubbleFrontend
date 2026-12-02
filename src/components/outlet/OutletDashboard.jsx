@@ -20,7 +20,6 @@ const STATUS_BADGE = {
   Pending: 'bg-[#C9A24A]/20 text-[#9C7A2E] border border-[#C9A24A]/50',
   Confirmed: 'bg-[#DCE4F3] text-[#14295A] border border-[#8FA6D1]',
   Preparing: 'bg-[#D9744A]/15 text-[#D9744A] border border-[#D9744A]/35',
-  'Out for Delivery': 'bg-[#1F3D7A]/15 text-[#1F3D7A] border border-[#1F3D7A]/35',
   Delivered: 'bg-[#3F7D5C]/15 text-[#3F7D5C] border border-[#3F7D5C]/35',
   Cancelled: 'bg-[#B5443A]/15 text-[#B5443A] border border-[#B5443A]/35',
 };
@@ -126,7 +125,6 @@ export default function OutletDashboard() {
     'Pending',
     'Confirmed',
     'Preparing',
-    'Out for Delivery',
     'Delivered',
     'Cancelled',
   ];

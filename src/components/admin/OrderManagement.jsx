@@ -145,7 +145,6 @@ export default function OrderManagement() {
             <option value="Pending">Pending</option>
             <option value="Confirmed">Confirmed</option>
             <option value="Preparing">Preparing</option>
-            <option value="Out for Delivery">Out for Delivery</option>
             <option value="Delivered">Delivered</option>
             <option value="Cancelled">Cancelled</option>
           </select>
@@ -226,7 +225,6 @@ export default function OrderManagement() {
                   <option value="Pending">Pending</option>
                   <option value="Confirmed">Confirmed</option>
                   <option value="Preparing">Preparing</option>
-                  <option value="Out for Delivery">Out for Delivery</option>
                   <option value="Delivered">Delivered</option>
                   <option value="Cancelled">Cancelled</option>
                 </select>
@@ -367,7 +365,6 @@ export default function OrderManagement() {
                         <option value="Pending">Pending</option>
                         <option value="Confirmed">Confirmed</option>
                         <option value="Preparing">Preparing</option>
-                        <option value="Out for Delivery">Out for Delivery</option>
                         <option value="Delivered">Delivered</option>
                         <option value="Cancelled">Cancelled</option>
                       </select>
@@ -456,7 +453,7 @@ export default function OrderManagement() {
               {selectedOrderModal.customerAddress && (
                 <div className="col-span-2 pt-2 border-t border-[#8FA6D1]/30">
                   <span className="font-bold text-[#3A5BA0] uppercase tracking-wider text-[10px] block">
-                    Delivery Address:
+                    Table / Pickup Note:
                   </span>
                   <p className="text-[#0F1E3D] text-[11px] leading-relaxed">
                     {selectedOrderModal.customerAddress}
@@ -518,7 +515,6 @@ export default function OrderManagement() {
                   <option value="Pending">Pending</option>
                   <option value="Confirmed">Confirmed</option>
                   <option value="Preparing">Preparing</option>
-                  <option value="Out for Delivery">Out for Delivery</option>
                   <option value="Delivered">Delivered</option>
                   <option value="Cancelled">Cancelled</option>
                 </select>

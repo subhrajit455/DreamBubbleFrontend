@@ -119,6 +119,48 @@ export function AuthProvider({ children }) {
           saveAuth({ token: 'local-customer-token', user: fallbackUser });
           return { success: true, user: fallbackUser };
         }
+
+        if (cleanEmail === 'outlet@dreambubbles.com' && password === 'outlet123') {
+          const fallbackUser = {
+            _id: 'local-outlet-id',
+            name: 'Flagship Outlet Manager',
+            email: 'outlet@dreambubbles.com',
+            phone: '+91 98201 23456',
+            role: 'outlet',
+            outlet: {
+              _id: 'outlet-demo-flagship',
+              name: 'Dream Bubbles - Bandra West',
+              city: 'Mumbai',
+              phone: '+919820123456',
+              whatsappNumber: '919820123456',
+              address: 'Shop 4, Silver Beach Promenade, Carter Road, Bandra West',
+              isActive: true,
+            },
+          };
+          saveAuth({ token: 'local-outlet-token', user: fallbackUser });
+          return { success: true, user: fallbackUser };
+        }
+
+        if (cleanEmail === 'outlet@dreambubbles.com' && password === 'outlet123') {
+          const fallbackUser = {
+            _id: 'local-outlet-id',
+            name: 'Flagship Outlet Manager',
+            email: 'outlet@dreambubbles.com',
+            phone: '+91 98201 23456',
+            role: 'outlet',
+            outlet: {
+              _id: 'outlet-demo-flagship',
+              name: 'Dream Bubbles - Bandra Flagship',
+              city: 'Mumbai',
+              phone: '+91 98201 23456',
+              whatsappNumber: '+91 98201 23456',
+              address: 'Shop 4, Linking Road, Bandra West, Mumbai 400050',
+              isActive: true,
+            },
+          };
+          saveAuth({ token: 'local-outlet-token', user: fallbackUser });
+          return { success: true, user: fallbackUser };
+        }
       }
 
       throw err;
